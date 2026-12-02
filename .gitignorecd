@@ -1,16 +1,14 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
 .Python
 venv/
 env/
 ENV/
 
-# Переменные окружения (секреты)
+# Переменные окружения
 .env
-.env.local
 
 # База данных
 *.db
@@ -18,17 +16,13 @@ ENV/
 *.sqlite3
 
 # Загруженные и обработанные видео
-uploads/*
-processed/*
-!uploads/.gitkeep
-!processed/.gitkeep
-
-# Логи
+uploads/
+processed/
 logs/
-*.log
 
 # Временные файлы
 temp-*.m4a
 temp-*.mp4
 .DS_Store
 Thumbs.db
+*.pyc
