@@ -1,219 +1,1876 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TikTok Factory</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: #333;
-            padding: 20px;
-        }
-        .container { max-width: 1200px; margin: 0 auto; }
-        header { text-align: center; color: white; margin-bottom: 40px; }
-        header h1 { font-size: 3em; margin-bottom: 10px; }
-        header p { font-size: 1.2em; opacity: 0.9; }
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        .card h2 { color: #667eea; margin-bottom: 20px; }
-        .upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 15px;
-            padding: 60px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            background: #f8f9ff;
-        }
-        .upload-area:hover, .upload-area.dragover {
-            background: #eef1ff;
-            border-color: #764ba2;
-        }
-        .upload-area h3 { font-size: 1.5em; margin-bottom: 10px; color: #667eea; }
-        .upload-area p { color: #666; margin-bottom: 20px; }
-        .upload-btn {
-            background: #667eea; color: white; border: none;
-            padding: 12px 30px; border-radius: 25px;
-            font-size: 1em; cursor: pointer;
-        }
-        .upload-btn:hover { background: #5568d3; }
-        .status {
-            margin-top: 20px; padding: 15px; border-radius: 10px;
-            display: none;
-        }
-        .status.show { display: block; }
-        .status.success { background: #d4edda; color: #155724; }
-        .status.error { background: #f8d7da; color: #721c24; }
-        .status.loading { background: #cce5ff; color: #004085; }
-        .videos-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-        }
-        .video-card {
-            background: #f8f9fa; border-radius: 10px; padding: 15px;
-        }
-        .video-card video {
-            width: 100%; border-radius: 8px; margin-bottom: 10px; background: #000;
-        }
-        .video-card h4 { margin-bottom: 8px; word-break: break-word; }
-        .video-card .info { color: #666; font-size: 0.9em; margin-bottom: 10px; }
-        .video-card .actions { display: flex; gap: 8px; }
-        .btn {
-            padding: 8px 15px; border: none; border-radius: 20px;
-            cursor: pointer; font-size: 0.9em; flex: 1;
-        }
-        .btn-primary { background: #667eea; color: white; }
-        .btn-danger { background: #dc3545; color: white; }
-        .empty-state { text-align: center; padding: 40px; color: #999; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedHead publ 🦊</title>
+<style>
+    /* ===== SCHEDULE ===== */
+.schedule-item {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+.schedule-item-info { flex: 1; }
+.schedule-item-title { font-weight: 700; color: white; margin-bottom: 4px; }
+.schedule-item-meta { font-size: 0.85em; color: var(--text-light); opacity: 0.8; }
+.schedule-item-time { 
+    font-size: 0.9em; 
+    color: #FFD700; 
+    font-weight: 600;
+    margin-top: 4px;
+}
+.schedule-item-status {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.status-scheduled { background: rgba(255, 193, 7, 0.2); color: #FFD700; }
+.status-uploading { background: rgba(33, 150, 243, 0.2); color: #2196F3; }
+.status-published { background: rgba(76, 175, 80, 0.2); color: #4CAF50; }
+.status-failed { background: rgba(255, 82, 82, 0.2); color: #FF5252; }
+.status-cancelled { background: rgba(158, 158, 158, 0.2); color: #9E9E9E; }
+.schedule-item-actions { display: flex; gap: 8px; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --primary: #FF6B35; --primary-dark: #E55A2B; --primary-light: #FF8C5A;
+    --secondary: #F7931E; --accent: #FF3D00;
+    --bg-1: #FF9A56; --bg-2: #FF6B35; --bg-3: #F7931E;
+    --glass-bg: rgba(255, 255, 255, 0.12); --glass-border: rgba(255, 255, 255, 0.25);
+    --text-dark: #2D1810; --text-light: #FFF5F0;
+    --success: #4CAF50; --error: #FF5252; --warning: #FFC107;
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    background-attachment: fixed; min-height: 100vh; color: var(--text-dark);
+    padding: 20px; padding-top: 90px; position: relative; overflow-x: hidden;
+}
+body::before, body::after {
+    content: ''; position: fixed; border-radius: 50%; filter: blur(80px);
+    opacity: 0.4; z-index: 0; pointer-events: none;
+}
+body::before { width: 500px; height: 500px; background: #FFB88C; top: -200px; right: -200px; }
+body::after { width: 400px; height: 400px; background: #FF8C5A; bottom: -150px; left: -150px; }
+.container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+/* ===== TOOLBAR ===== */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: rgba(45, 24, 16, 0.98); backdrop-filter: blur(20px);
+    border-bottom: 2px solid rgba(255, 107, 53, 0.4);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+.toolbar-main {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; gap: 16px; flex-wrap: wrap;
+}
+.toolbar-brand { display: flex; align-items: center; gap: 8px; color: white; font-weight: 700; font-size: 1em; }
+.toolbar-icon { font-size: 1.3em; }
+.toolbar-title .accent { color: #FFD700; }
+.toolbar-stats { display: flex; gap: 12px; flex: 1; justify-content: center; }
+.stat-item {
+    display: flex; align-items: center; gap: 6px; color: white; font-size: 0.85em;
+    padding: 6px 12px; background: rgba(255, 255, 255, 0.08); border-radius: 8px;
+}
+.stat-icon { font-size: 1em; }
+.stat-value { font-weight: 700; color: #FFD700; }
+.toolbar-actions { display: flex; gap: 6px; align-items: center; }
+.toolbar-btn {
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white; width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+    font-size: 1.1em; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.toolbar-btn:hover { background: rgba(255, 107, 53, 0.4); transform: translateY(-2px); }
+.logout-btn:hover { background: rgba(255, 82, 82, 0.4) !important; }
+.toolbar-toggle {
+    background: rgba(255, 107, 53, 0.5); border: none; color: white;
+    width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+    font-size: 0.9em; transition: transform 0.3s;
+}
+.toolbar-toggle.collapsed { transform: rotate(180deg); }
+.toolbar-dropdown {
+    background: rgba(45, 24, 16, 0.98); border-top: 1px solid rgba(255, 107, 53, 0.3);
+    padding: 16px 20px; display: none; animation: slideDown 0.3s ease;
+}
+.toolbar-dropdown.show { display: block; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.dropdown-section { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.dropdown-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.dropdown-title { color: #FFD700; font-weight: 700; font-size: 0.85em; margin-bottom: 10px; text-transform: uppercase; }
+.dropdown-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.dropdown-buttons button {
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 0.85em; font-weight: 500; transition: all 0.2s;
+}
+.dropdown-buttons button:hover { background: rgba(255, 107, 53, 0.4); }
+.user-info { color: white; font-size: 0.9em; padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; line-height: 1.5; }
+
+/* ===== HEADER ===== */
+header { text-align: center; margin-bottom: 32px; animation: fadeInDown 0.6s ease; }
+.logo {
+    display: inline-flex; align-items: center; gap: 14px;
+    background: var(--glass-bg); backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border); padding: 14px 32px;
+    border-radius: 20px; margin-bottom: 12px;
+    box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+}
+.logo-icon { font-size: 2em; animation: pulse 2s infinite; }
+.logo-text { font-size: 1.6em; font-weight: 800; color: white; letter-spacing: -0.5px; }
+.logo-text .accent { color: #FFD700; }
+.subtitle { color: var(--text-light); font-size: 1em; opacity: 0.9; }
+
+/* ===== TABS ===== */
+.tabs-container {
+    background: var(--glass-bg); backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border); border-radius: 20px;
+    padding: 6px; margin-bottom: 24px; display: flex; gap: 6px;
+    box-shadow: 0 8px 32px rgba(255, 107, 53, 0.2);
+}
+.tab {
+    flex: 1; padding: 14px 16px; border: none; background: transparent;
+    color: var(--text-light); font-size: 0.95em; font-weight: 600;
+    cursor: pointer; border-radius: 14px; transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.tab:hover:not(.disabled) { background: rgba(255, 255, 255, 0.15); transform: translateY(-2px); }
+.tab.active { background: white; color: var(--primary); box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3); }
+.tab.disabled { opacity: 0.5; cursor: not-allowed; }
+.tab-badge {
+    background: var(--warning); color: var(--text-dark);
+    font-size: 0.65em; padding: 2px 8px; border-radius: 10px; font-weight: 700;
+}
+.tab-content { display: none; animation: fadeIn 0.4s ease; }
+.tab-content.active { display: block; }
+
+/* ===== CARDS ===== */
+.card {
+    background: var(--glass-bg); backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border); border-radius: 20px;
+    padding: 24px; margin-bottom: 20px;
+    box-shadow: 0 8px 32px rgba(255, 107, 53, 0.15);
+}
+.card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.card-icon {
+    font-size: 1.4em; background: white; width: 40px; height: 40px;
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+}
+.card-title { font-size: 1.2em; font-weight: 700; color: white; }
+
+/* ===== UPLOAD ===== */
+.upload-area {
+    border: 2px dashed rgba(255, 255, 255, 0.4); border-radius: 16px;
+    padding: 32px 20px; text-align: center; cursor: pointer;
+    transition: all 0.3s; background: rgba(255, 255, 255, 0.05);
+}
+.upload-area:hover, .upload-area.dragover {
+    border-color: white; background: rgba(255, 255, 255, 0.1); transform: translateY(-2px);
+}
+.upload-icon { font-size: 2.5em; margin-bottom: 8px; display: block; }
+.upload-title { font-size: 1.1em; font-weight: 700; color: white; margin-bottom: 4px; }
+.upload-subtitle { color: var(--text-light); opacity: 0.75; margin-bottom: 14px; font-size: 0.9em; }
+.upload-btn {
+    background: white; color: var(--primary); border: none;
+    padding: 10px 24px; border-radius: 24px; font-size: 0.9em;
+    font-weight: 700; cursor: pointer; transition: all 0.3s;
+}
+.upload-btn:hover { transform: translateY(-2px) scale(1.03); }
+
+/* ===== STATUS ===== */
+.status {
+    margin-top: 14px; padding: 12px 16px; border-radius: 12px;
+    display: none; font-weight: 500; font-size: 0.9em; animation: slideIn 0.3s ease;
+}
+.status.show { display: block; }
+.status.success { background: rgba(76, 175, 80, 0.2); color: #E8F5E9; border: 1px solid rgba(76, 175, 80, 0.4); }
+.status.error { background: rgba(255, 82, 82, 0.2); color: #FFEBEE; border: 1px solid rgba(255, 82, 82, 0.4); }
+.status.loading { background: rgba(255, 193, 7, 0.2); color: #FFF8E1; border: 1px solid rgba(255, 193, 7, 0.4); }
+.progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, white, var(--primary-light)); width: 0%; transition: width 0.3s ease; }
+
+/* ===== VIDEO GRID ===== */
+.videos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.video-card {
+    background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border); border-radius: 14px;
+    padding: 10px; transition: all 0.3s ease; animation: fadeIn 0.4s ease;
+}
+.video-card:hover {
+    transform: translateY(-4px); background: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 32px rgba(255, 107, 53, 0.3);
+}
+.video-preview-live {
+    width: 100%; aspect-ratio: 9/16; border-radius: 10px;
+    background: #000; margin-bottom: 10px; overflow: hidden;
+    position: relative; cursor: pointer;
+}
+.video-preview-live video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-preview-live .play-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+}
+.video-preview-live:hover .play-overlay { opacity: 1; }
+.play-icon {
+    width: 50px; height: 50px; background: rgba(255,107,53,0.9);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.5em; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.video-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    color: white; padding: 3px 8px; border-radius: 6px;
+    font-size: 0.7em; font-weight: 700;
+}
+.video-name {
+    font-size: 0.8em; font-weight: 600; color: white;
+    margin-bottom: 4px; word-break: break-word; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.video-info { color: var(--text-light); opacity: 0.7; font-size: 0.72em; margin-bottom: 8px; }
+.video-actions { display: flex; gap: 5px; }
+.btn {
+    flex: 1; padding: 7px 10px; border: none; border-radius: 10px;
+    cursor: pointer; font-size: 0.78em; font-weight: 600;
+    transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.btn-primary { background: white; color: var(--primary); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.btn-danger { background: rgba(255, 82, 82, 0.25); color: white; }
+.btn-danger:hover { background: rgba(255, 82, 82, 0.4); }
+.btn-publish { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+.btn-publish:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+.empty-icon { font-size: 3em; margin-bottom: 12px; opacity: 0.6; }
+.empty-state h3 { font-size: 1.2em; margin-bottom: 6px; font-weight: 700; }
+.empty-state p { opacity: 0.8; font-size: 0.9em; }
+
+/* ===== PUBLISH ===== */
+.publish-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.platform-card {
+    background: rgba(255, 255, 255, 0.1); border: 2px solid transparent;
+    border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.3s; text-align: center;
+}
+.platform-card:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-2px); }
+.platform-card.active {
+    border-color: white; background: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+.platform-icon { font-size: 2em; margin-bottom: 6px; }
+.platform-name { font-weight: 700; color: white; font-size: 0.95em; margin-bottom: 4px; }
+.platform-desc { color: var(--text-light); opacity: 0.75; font-size: 0.75em; }
+
+.video-picker { margin-bottom: 16px; }
+.video-picker-label { display: block; color: white; font-weight: 600; margin-bottom: 10px; font-size: 0.9em; }
+.video-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px; max-height: 340px; overflow-y: auto; padding: 4px;
+}
+.video-grid-empty { grid-column: 1 / -1; text-align: center; padding: 30px; color: var(--text-light); opacity: 0.6; font-size: 0.9em; }
+.video-option {
+    position: relative; background: rgba(0, 0, 0, 0.3);
+    border: 2px solid transparent; border-radius: 12px;
+    overflow: hidden; cursor: pointer; transition: all 0.3s; aspect-ratio: 9/16;
+}
+.video-option:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.5); }
+.video-option.selected {
+    border-color: white; box-shadow: 0 0 0 3px var(--primary), 0 8px 24px rgba(255, 107, 53, 0.5);
+}
+.video-option.selected::after {
+    content: '✓'; position: absolute; top: 6px; right: 6px;
+    width: 26px; height: 26px; background: var(--primary);
+    color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95em; z-index: 2;
+}
+.video-option img { width: 100%; height: 100%; object-fit: cover; display: block; background: linear-gradient(135deg, #FF6B35, #F7931E); }
+.video-option-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+    color: white; padding: 24px 8px 6px; font-size: 0.7em; font-weight: 600;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.video-option-meta {
+    position: absolute; top: 6px; left: 6px;
+    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+    color: white; padding: 2px 6px; border-radius: 6px; font-size: 0.65em; font-weight: 700;
+}
+
+.validation-box { border-radius: 14px; padding: 16px; margin-bottom: 16px; display: none; }
+.validation-box.show { display: block; animation: slideIn 0.3s; }
+.validation-box.valid { background: rgba(76, 175, 80, 0.2); border: 1px solid rgba(76, 175, 80, 0.4); }
+.validation-box.invalid { background: rgba(255, 82, 82, 0.2); border: 1px solid rgba(255, 82, 82, 0.4); }
+.validation-box.warning { background: rgba(255, 193, 7, 0.2); border: 1px solid rgba(255, 193, 7, 0.4); }
+.validation-title { font-weight: 700; color: white; margin-bottom: 8px; }
+.validation-list { color: var(--text-light); font-size: 0.85em; padding-left: 20px; }
+.validation-list li { margin-bottom: 4px; }
+
+.ai-section {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.15), rgba(247, 147, 30, 0.15));
+    border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px; padding: 16px; margin-bottom: 16px;
+}
+.ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+.ai-title { color: white; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 0.95em; }
+.ai-btn {
+    background: white; color: var(--primary); border: none;
+    padding: 8px 16px; border-radius: 20px; font-size: 0.85em; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+}
+.ai-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; color: white; font-weight: 600; font-size: 0.85em; margin-bottom: 6px; }
+.form-input, .form-textarea {
+    width: 100%; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.95);
+    color: var(--text-dark); font-size: 0.9em; font-family: inherit; resize: vertical;
+}
+.form-input:focus, .form-textarea:focus { outline: none; border-color: white; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2); }
+.form-textarea { min-height: 70px; }
+.hashtags-display { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hashtag-chip { background: white; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 0.8em; font-weight: 600; }
+
+.publish-btn {
+    width: 100%; padding: 14px; border: none;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white; border-radius: 14px; font-size: 1em; font-weight: 700;
+    cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(255, 107, 53, 0.4);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.publish-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 107, 53, 0.5); }
+.publish-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ===== MODAL (Editor + Viewer) ===== */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px); z-index: 10000;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+    background: linear-gradient(135deg, #FFF5F0 0%, #FFE8D6 100%);
+    border-radius: 24px; width: 100%; max-width: 950px;
+    max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+    animation: modalIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.modal-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: 1.2em; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.modal-close {
+    background: rgba(255,255,255,0.2); border: none; color: white;
+    width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+    font-size: 1.2em; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: rgba(255,255,255,0.35); transform: rotate(90deg); }
+.modal-tabs { display: flex; background: rgba(255, 107, 53, 0.1); border-bottom: 1px solid rgba(255, 107, 53, 0.2); }
+.modal-tab {
+    flex: 1; padding: 12px 18px; border: none; background: transparent;
+    color: var(--text-dark); font-size: 0.9em; font-weight: 600;
+    cursor: pointer; transition: all 0.3s; position: relative;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.modal-tab.active { background: white; color: var(--primary); }
+.modal-tab.active::after {
+    content: ''; position: absolute; bottom: 0; left: 20%; right: 20%;
+    height: 3px; background: var(--primary); border-radius: 3px 3px 0 0;
+}
+.modal-tab.disabled { opacity: 0.5; cursor: not-allowed; }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.modal-tab-content { display: none; animation: fadeIn 0.3s; }
+.modal-tab-content.active { display: block; }
+
+/* ===== VIDEO VIEWER MODAL ===== */
+.viewer-modal .modal { max-width: 500px; background: #000; }
+.viewer-modal .modal-header { background: rgba(0,0,0,0.8); border-bottom: 1px solid rgba(255,255,255,0.1); }
+.viewer-modal .modal-body { padding: 0; display: flex; align-items: center; justify-content: center; }
+.viewer-video { width: 100%; max-height: 75vh; object-fit: contain; }
+.viewer-info {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.7); color: white; padding: 8px 16px; border-radius: 12px;
+    font-size: 0.9em; backdrop-filter: blur(4px);
+}
+
+/* ===== EDITOR STYLES ===== */
+.editor-video-container {
+    position: relative; background: #000; border-radius: 14px; overflow: hidden;
+    margin: 0 auto 16px; max-width: 220px; aspect-ratio: 9/16;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.editor-video-container video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.editor-time-display {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.75); color: white; padding: 4px 12px; border-radius: 12px;
+    font-size: 0.8em; font-weight: 600; font-family: monospace; backdrop-filter: blur(4px);
+}
+
+.timeline-wrapper { display: flex; gap: 12px; align-items: stretch; margin: 10px 0; }
+.timeline-video-preview {
+    width: 90px; flex-shrink: 0; background: #000; border-radius: 10px;
+    overflow: hidden; aspect-ratio: 9/16; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.timeline-video-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.timeline-track {
+    flex: 1; position: relative; height: 80px;
+    background: linear-gradient(180deg, #1a1a1a 0%, #2a2a2a 100%);
+    border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,107,53,0.2);
+}
+.timeline-selection {
+    position: absolute; top: 0; bottom: 0;
+    background: rgba(255, 107, 53, 0.3);
+    border-left: 3px solid var(--primary); border-right: 3px solid var(--primary);
+    pointer-events: none;
+}
+.timeline-slider {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    -webkit-appearance: none; appearance: none; background: transparent;
+    pointer-events: auto; margin: 0; cursor: pointer;
+}
+.timeline-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 80px; border-radius: 4px;
+    background: var(--primary); border: 2px solid white; cursor: ew-resize;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.timeline-slider::-moz-range-thumb {
+    width: 16px; height: 80px; border-radius: 4px;
+    background: var(--primary); border: 2px solid white; cursor: ew-resize;
+}
+#startSlider { z-index: 2; }
+#endSlider { z-index: 3; }
+
+.timeline-info-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+.time-box {
+    background: rgba(255,107,53,0.08); border-radius: 10px; padding: 10px;
+    text-align: center; border: 1px solid rgba(255,107,53,0.15);
+}
+.time-box.highlight {
+    background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(247,147,30,0.2));
+    border-color: var(--primary);
+}
+.time-label { font-size: 0.75em; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.time-value { font-size: 1.1em; font-weight: 700; color: var(--text-dark); font-family: monospace; }
+.timeline-hint { margin-top: 10px; font-size: 0.85em; color: #888; font-style: italic; }
+
+.setting-section {
+    background: white; border-radius: 14px; padding: 16px;
+    margin-bottom: 14px; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.1);
+}
+.setting-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px; font-weight: 700; color: var(--text-dark); font-size: 1em;
+}
+.setting-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; display: flex; align-items: center; justify-content: center; font-size: 1.1em;
+}
+
+.format-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.format-card {
+    background: rgba(255, 107, 53, 0.08); border: 2px solid transparent;
+    border-radius: 12px; padding: 14px; cursor: pointer; transition: all 0.3s; text-align: center;
+}
+.format-card:hover { background: rgba(255, 107, 53, 0.15); transform: translateY(-2px); }
+.format-card.active {
+    border-color: var(--primary); background: rgba(255, 107, 53, 0.15);
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+}
+.format-preview {
+    background: #000; border-radius: 6px; margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 0.8em;
+}
+.format-label { font-weight: 700; color: var(--text-dark); font-size: 0.9em; }
+.format-desc { font-size: 0.75em; color: #888; margin-top: 2px; }
+
+.music-upload-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.music-upload-btn {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; border: none; padding: 10px 18px; border-radius: 10px;
+    font-weight: 600; cursor: pointer; font-size: 0.9em; transition: all 0.2s;
+}
+.music-upload-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,107,53,0.3); }
+.music-current { color: #666; font-size: 0.85em; font-style: italic; }
+.music-youtube-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.music-download-btn {
+    background: #FF0000; color: white; border: none;
+    padding: 10px 16px; border-radius: 10px; font-weight: 600;
+    cursor: pointer; font-size: 0.9em; white-space: nowrap; transition: all 0.2s;
+}
+.music-download-btn:hover { background: #CC0000; }
+.music-download-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.music-list {
+    max-height: 120px; overflow-y: auto; margin-bottom: 12px;
+    border: 1px solid rgba(255,107,53,0.2); border-radius: 8px; background: rgba(255,107,53,0.05);
+}
+.music-list-empty { padding: 12px; text-align: center; color: #888; font-size: 0.85em; }
+.music-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid rgba(255,107,53,0.1);
+    cursor: pointer; transition: background 0.2s;
+}
+.music-item:hover { background: rgba(255,107,53,0.1); }
+.music-item.selected { background: rgba(255,107,53,0.2); border-left: 3px solid var(--primary); }
+.music-item:last-child { border-bottom: none; }
+.music-item-name { font-size: 0.85em; color: var(--text-dark); font-weight: 500; flex: 1; margin-right: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-item-size { font-size: 0.75em; color: #888; margin-right: 8px; }
+.music-item-btn {
+    background: rgba(255,82,82,0.2); border: none; color: #FF5252;
+    width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 0.8em;
+}
+.music-item-btn:hover { background: rgba(255,82,82,0.4); }
+.music-settings { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,107,53,0.2); }
+.music-setting-row { margin-bottom: 12px; }
+.music-setting-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.9em; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;
+}
+.music-setting-value {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; padding: 3px 10px; border-radius: 8px; font-size: 0.85em;
+}
+.speed-slider {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 6px; background: rgba(255, 107, 53, 0.2); border-radius: 3px; outline: none;
+}
+.speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: white; border: 3px solid var(--primary); cursor: pointer;
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
+}
+.speed-slider::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: white; border: 3px solid var(--primary); cursor: pointer;
+}
+.music-offset-presets { display: flex; gap: 6px; margin-top: 6px; }
+.offset-preset {
+    background: rgba(255,107,53,0.1); border: 2px solid transparent;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8em; font-weight: 600; transition: all 0.2s;
+}
+.offset-preset:hover { background: rgba(255,107,53,0.2); }
+.offset-preset.active { border-color: var(--primary); background: rgba(255,107,53,0.2); color: var(--primary); }
+.mute-original-label {
+    display: flex; align-items: center; gap: 8px; font-size: 0.9em; font-weight: 600;
+    color: var(--text-dark); cursor: pointer; padding: 8px 12px;
+    background: rgba(255,82,82,0.08); border-radius: 8px;
+}
+.mute-original-label input { width: 18px; height: 18px; cursor: pointer; }
+.music-remove-btn {
+    width: 100%; padding: 8px; border: 1px solid rgba(255,82,82,0.3);
+    background: rgba(255,82,82,0.1); color: #FF5252; border-radius: 8px;
+    cursor: pointer; font-size: 0.85em; font-weight: 600; margin-top: 8px;
+}
+.music-remove-btn:hover { background: rgba(255,82,82,0.2); }
+
+.process-btn {
+    width: 100%; padding: 14px; border: none;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; border-radius: 12px; font-size: 1em; font-weight: 700;
+    cursor: pointer; transition: all 0.3s; margin-top: 8px;
+    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+}
+.process-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4); }
+.process-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.disabled-content { text-align: center; padding: 40px 20px; opacity: 0.6; }
+.disabled-icon { font-size: 4em; margin-bottom: 16px; filter: grayscale(0.5); }
+.disabled-content h3 { color: white; font-size: 1.4em; margin-bottom: 10px; }
+.disabled-content p { color: var(--text-light); opacity: 0.8; max-width: 500px; margin: 0 auto; line-height: 1.5; font-size: 0.9em; }
+.coming-soon-badge {
+    display: inline-block; background: var(--warning); color: var(--text-dark);
+    padding: 6px 16px; border-radius: 16px; font-weight: 700;
+    margin-top: 16px; animation: pulse 2s infinite; font-size: 0.9em;
+}
+
+.notification {
+    position: fixed; top: 90px; right: 20px; padding: 14px 20px; border-radius: 12px;
+    font-weight: 600; font-size: 0.9em; z-index: 10001;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: slideInRight 0.3s ease;
+    backdrop-filter: blur(10px); color: white; max-width: 350px;
+}
+.notification.success { background: rgba(76, 175, 80, 0.95); }
+.notification.error { background: rgba(255, 82, 82, 0.95); }
+.notification.info { background: rgba(255, 193, 7, 0.95); color: #2D1810; }
+
+@keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+/* ===== TIMELINE THUMBS ===== */
+.timeline-track {
+    flex: 1; position: relative; height: 80px;
+    background: linear-gradient(180deg, #1a1a1a 0%, #2a2a2a 100%);
+    border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,107,53,0.2);
+    cursor: pointer;
+}
+.timeline-selection {
+    position: absolute; top: 0; bottom: 0;
+    background: rgba(255, 107, 53, 0.3);
+    border-left: 3px solid var(--primary); border-right: 3px solid var(--primary);
+    pointer-events: none;
+}
+.timeline-thumb {
+    position: absolute; top: 0; bottom: 0; width: 16px;
+    background: var(--primary); border: 2px solid white;
+    cursor: ew-resize; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+.timeline-thumb:hover {
+    background: var(--primary-light);
+    transform: scaleX(1.2);
+}
+#startThumb { left: 0%; }
+#endThumb { right: 0%; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+@media (max-width: 768px) {
+    body { padding: 12px; padding-top: 80px; }
+    .logo-text { font-size: 1.2em; }
+    .card { padding: 18px; }
+    .tab { padding: 10px 12px; font-size: 0.85em; }
+    .format-grid { grid-template-columns: 1fr; }
+    .publish-selector { grid-template-columns: 1fr 1fr; }
+    .videos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .toolbar-stats { display: none; }
+    .timeline-info-row { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🎬 TikTok Factory</h1>
-            <p>AI-powered видео редактор и автопубликатор</p>
-        </header>
 
+<!-- TOOLBAR -->
+<div class="toolbar" id="toolbar">
+    <div class="toolbar-main">
+        <div class="toolbar-brand"><span class="toolbar-icon">🦊</span><span class="toolbar-title">RedHead <span class="accent">publ</span></span></div>
+        <div class="toolbar-stats">
+            <div class="stat-item" title="Загруженные"><span class="stat-icon">📤</span><span class="stat-value" id="statUploads">0</span></div>
+            <div class="stat-item" title="Обработанные"><span class="stat-icon">✨</span><span class="stat-value" id="statProcessed">0</span></div>
+            <div class="stat-item" title="Опубликованные"><span class="stat-icon">🚀</span><span class="stat-value" id="statPublished">0</span></div>
+            <div class="stat-item" title="Размер"><span class="stat-icon">💾</span><span class="stat-value" id="statSize">0 MB</span></div>
+        </div>
+        <div class="toolbar-actions">
+            <button class="toolbar-btn" onclick="toolbarAction('refresh')" title="Обновить">🔄</button>
+            <button class="toolbar-btn" onclick="toolbarAction('clear')" title="Очистить">🧹</button>
+            <button class="toolbar-btn" onclick="toolbarAction('dev')" title="Dev">🛠</button>
+            <button class="toolbar-btn logout-btn" onclick="toolbarAction('logout')" title="Выйти">👤</button>
+            <button class="toolbar-toggle" id="toolbarToggle" onclick="toggleToolbar()" title="Свернуть">▼</button>
+        </div>
+    </div>
+    <div class="toolbar-dropdown" id="toolbarDropdown">
+        <div class="dropdown-section">
+            <div class="dropdown-title">🧹 Очистка</div>
+            <div class="dropdown-buttons">
+                <button onclick="clearFolder('uploads')">📤 Uploads</button>
+                <button onclick="clearFolder('processed')">✨ Processed</button>
+                <button onclick="clearFolder('thumbnails')">🖼 Thumbnails</button>
+                <button onclick="clearFolder('published')">🚀 Published</button>
+            </div>
+        </div>
+        <div class="dropdown-section">
+            <div class="dropdown-title">🛠 Dev</div>
+            <div class="dropdown-buttons">
+                <button onclick="showApiList()">📡 API Endpoints</button>
+                <button onclick="showRawData()">📊 Raw данные</button>
+            </div>
+        </div>
+        <div class="dropdown-section">
+            <div class="dropdown-title">👤 Пользователь</div>
+            <div class="user-info" id="userInfo">—</div>
+        </div>
+    </div>
+</div>
+
+<!-- Dev Modal -->
+<div class="modal-overlay" id="devModal">
+    <div class="modal" style="max-width:700px;">
+        <div class="modal-header">
+            <div class="modal-title"><span>🛠</span><span id="devModalTitle">Dev</span></div>
+            <button class="modal-close" onclick="closeDevModal()">✕</button>
+        </div>
+        <div class="modal-body" id="devModalBody" style="max-height:60vh; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<!-- VIDEO VIEWER MODAL (просмотр видео поверх) -->
+<div class="modal-overlay viewer-modal" id="viewerModal">
+    <div class="modal" style="max-width:500px; background:#000;">
+        <div class="modal-header" style="background:rgba(0,0,0,0.8); border-bottom:1px solid rgba(255,255,255,0.1);">
+            <div class="modal-title" id="viewerTitle"><span>🎬</span><span>Просмотр</span></div>
+            <button class="modal-close" onclick="closeViewer()">✕</button>
+        </div>
+        <div class="modal-body" style="padding:0; display:flex; align-items:center; justify-content:center;">
+            <video id="viewerVideo" class="viewer-video" controls autoplay></video>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="logo"><span class="logo-icon">🦊</span><span class="logo-text">RedHead <span class="accent">publ</span></span></div>
+        <p class="subtitle">AI-powered видео редактор и мультиплатформенная публикация</p>
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab active" data-tab="upload"><span>📤</span><span>Загрузка</span></button>
+        <button class="tab" data-tab="publish"><span>🚀</span><span>Публикация</span></button>
+        <button class="tab" data-tab="schedule"><span>📅</span><span>Расписание</span></button>
+        <button class="tab disabled" data-tab="montage"><span>🎞️</span><span>AI-монтаж</span><span class="tab-badge">СКОРО</span></button>
+    </div>
+
+    <!-- TAB: UPLOAD -->
+    <div class="tab-content active" id="tab-upload">
         <div class="card">
-            <h2>📤 Загрузить видео</h2>
+            <div class="card-header"><div class="card-icon">📤</div><h2 class="card-title">Загрузить видео</h2></div>
             <div class="upload-area" id="uploadArea">
-                <h3>Перетащи видео сюда</h3>
-                <p>или нажми кнопку для выбора файла</p>
-                <button class="upload-btn" type="button" onclick="document.getElementById('fileInput').click()">
-                    Выбрать файл
-                </button>
+                <span class="upload-icon">☁️</span>
+                <h3 class="upload-title">Перетащи видео сюда</h3>
+                <p class="upload-subtitle">MP4, MOV, AVI, WEBM • до 500MB</p>
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">Выбрать файл</button>
                 <input type="file" id="fileInput" accept="video/*" hidden>
             </div>
-            <div class="status" id="status"></div>
+            <div class="status" id="uploadStatus">
+                <div class="progress-bar" id="progressBar" style="display:none;"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
         </div>
 
         <div class="card">
-            <h2>📁 Мои видео</h2>
+            <div class="card-header"><div class="card-icon">📁</div><h2 class="card-title">Мои видео <span id="videoCount" style="font-size:0.8em; opacity:0.7; font-weight:400;"></span></h2></div>
             <div id="videosContainer">
-                <div class="empty-state">
-                    <h3>Пока пусто</h3>
-                    <p>Загрузи первое видео, чтобы начать</p>
-                </div>
+                <div class="empty-state"><div class="empty-icon">📭</div><h3>Пока пусто</h3><p>Загрузи первое видео</p></div>
             </div>
         </div>
     </div>
 
-    <script>
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInput = document.getElementById('fileInput');
-        const statusEl = document.getElementById('status');
+    <!-- TAB: PUBLISH -->
+    <div class="tab-content" id="tab-publish">
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎯</div><h2 class="card-title">Выбери платформу</h2></div>
+            <div class="publish-selector" id="platformSelector">
+                <div class="platform-card active" data-platform="tiktok"><div class="platform-icon">🎵</div><div class="platform-name">TikTok</div><div class="platform-desc">9:16 • до 10 мин</div></div>
+                <div class="platform-card" data-platform="youtube_shorts"><div class="platform-icon">⚡</div><div class="platform-name">YT Shorts</div><div class="platform-desc">9:16 • до 60 сек</div></div>
+                <div class="platform-card" data-platform="youtube"><div class="platform-icon">📺</div><div class="platform-name">YouTube</div><div class="platform-desc">16:9 • до 8 часов</div></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎬</div><h2 class="card-title">Выбери видео</h2></div>
+            <div class="video-picker">
+                <label class="video-picker-label">Нажми на превью:</label>
+                <div class="video-grid" id="publishVideoGrid"><div class="video-grid-empty">Сначала загрузи видео</div></div>
+            </div>
+            <div class="validation-box" id="validationBox">
+                <div class="validation-title" id="validationTitle"></div>
+                <ul class="validation-list" id="validationList"></ul>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🤖</div><h2 class="card-title">AI-метаданные</h2></div>
+            <div class="ai-section">
+                <div class="ai-header">
+                    <div class="ai-title">✨ AI анализирует видео</div>
+                    <button class="ai-btn" id="aiBtn" onclick="generateAIMetadata()">🤖 Сгенерировать</button>
+                </div>
+                <div class="form-group"><label class="form-label">Название</label><input type="text" class="form-input" id="titleInput" placeholder="AI сгенерирует" maxlength="60"></div>
+                <div class="form-group"><label class="form-label">Описание</label><textarea class="form-textarea" id="descInput" placeholder="AI сгенерирует" maxlength="180"></textarea></div>
+                <div class="form-group"><label class="form-label">Хештеги</label><div class="hashtags-display" id="hashtagsDisplay"><span style="color:var(--text-light);opacity:0.6;font-size:0.85em;">Нажми «Сгенерировать»</span></div></div>
+            </div>
+            <button class="publish-btn" id="publishBtn" onclick="publishVideo()" disabled><span>🚀</span><span>Опубликовать</span></button>
+            <div class="status" id="publishStatus"></div>
+        </div>
+    </div>
+<!-- TAB: SCHEDULE -->
+<div class="tab-content" id="tab-schedule">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">🎵</div>
+            <h2 class="card-title">TikTok аккаунт</h2>
+        </div>
+        <div id="tiktokAccountStatus">
+            <div class="empty-state">
+                <div class="empty-icon">🔗</div>
+                <h3>TikTok не подключён</h3>
+                <p>Подключи аккаунт для автоматической публикации</p>
+                <button class="upload-btn" onclick="connectTikTok()" style="margin-top:16px;">
+                    🔗 Подключить TikTok
+                </button>
+            </div>
+        </div>
+    </div>
 
-        // Клик по input - выбор файла
-        fileInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (file) await uploadFile(file);
-        });
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">📅</div>
+            <h2 class="card-title">Запланировать публикацию</h2>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Видео</label>
+            <select class="form-input" id="scheduleVideoSelect">
+                <option value="">— Выбери видео —</option>
+            </select>
+        </div>
 
-        // Drag & Drop
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
-        });
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
-        });
-        uploadArea.addEventListener('drop', async (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            const file = e.dataTransfer.files[0];
-            if (file && file.type.startsWith('video/')) {
-                await uploadFile(file);
-            } else {
-                showStatus('⚠️ Это не видеофайл', 'error');
-            }
-        });
+        <div class="form-group">
+            <label class="form-label">Платформа</label>
+            <select class="form-input" id="schedulePlatform">
+                <option value="tiktok">TikTok</option>
+                <option value="youtube">YouTube</option>
+                <option value="youtube_shorts">YouTube Shorts</option>
+            </select>
+        </div>
 
-        async function uploadFile(file) {
-            console.log('Загружаем файл:', file.name, file.size, 'байт');
-            showStatus('⏳ Загрузка... (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)', 'loading');
+        <div class="form-group">
+            <label class="form-label">Дата и время публикации</label>
+            <input type="datetime-local" class="form-input" id="scheduleDateTime">
+        </div>
 
-            const formData = new FormData();
-            formData.append('file', file);
+        <div class="form-group">
+            <label class="form-label">Название</label>
+            <input type="text" class="form-input" id="scheduleTitle" placeholder="Название видео">
+        </div>
 
-            try {
-                const response = await fetch('/api/upload', {
-                    method: 'POST',
-                    body: formData
-                });
-                const result = await response.json();
-                console.log('Ответ сервера:', result);
+        <div class="form-group">
+            <label class="form-label">Описание</label>
+            <textarea class="form-textarea" id="scheduleDescription" placeholder="Описание"></textarea>
+        </div>
 
-                if (response.ok) {
-                    showStatus('✅ Загружено: ' + result.filename, 'success');
-                    loadVideos();
-                } else {
-                    showStatus('❌ Ошибка: ' + (result.detail || 'неизвестно'), 'error');
-                }
-            } catch (error) {
-                console.error('Ошибка fetch:', error);
-                showStatus('❌ Ошибка соединения: ' + error.message, 'error');
-            }
-            fileInput.value = '';
-        }
+        <div class="form-group">
+            <label class="form-label">Хештеги (через запятую)</label>
+            <input type="text" class="form-input" id="scheduleHashtags" placeholder="fyp, viral, trending">
+        </div>
 
-        function showStatus(message, type) {
-            statusEl.textContent = message;
-            statusEl.className = 'status show ' + type;
-            if (type === 'success') {
-                setTimeout(() => statusEl.classList.remove('show'), 3000);
-            }
-        }
+        <button class="publish-btn" onclick="schedulePublish()">
+            <span>📅</span><span>Запланировать</span>
+        </button>
+        <div class="status" id="scheduleStatus"></div>
+    </div>
 
-        async function loadVideos() {
-            try {
-                const response = await fetch('/api/videos');
-                const data = await response.json();
-                const container = document.getElementById('videosContainer');
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">📋</div>
+            <h2 class="card-title">Запланированные публикации</h2>
+        </div>
+        <div id="scheduledPostsList">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>Нет запланированных публикаций</h3>
+                <p>Создай первую публикацию выше</p>
+            </div>
+        </div>
+    </div>
+</div>
 
-                if (!data.videos || data.videos.length === 0) {
-                    container.innerHTML = '<div class="empty-state"><h3>Пока пусто</h3><p>Загрузи первое видео</p></div>';
-                    return;
-                }
+    <!-- TAB: MONTAGE -->
+    <div class="tab-content" id="tab-montage">
+        <div class="card">
+            <div class="disabled-content">
+                <div class="disabled-icon">🎞️</div>
+                <h3>AI-монтаж</h3>
+                <p>Автоматическое объединение нескольких видео в одно.</p>
+                <div class="coming-soon-badge">🚧 Скоро</div>
+            </div>
+        </div>
+    </div>
+</div>
 
-                container.innerHTML = '<div class="videos-grid">' +
-                    data.videos.map(v => `
-                        <div class="video-card">
-                            <video src="/api/video/${encodeURIComponent(v.filename)}" controls></video>
-                            <h4>${v.filename}</h4>
-                            <div class="info">📦 ${(v.size/1024/1024).toFixed(2)} MB • ${v.type === 'processed' ? '✨' : '📹'}</div>
-                            <div class="actions">
-                                <button class="btn btn-primary" onclick="processVideo('${v.filename}')">🎨 Обработать</button>
-                                <button class="btn btn-danger" onclick="deleteVideo('${v.filename}')">🗑️</button>
+<!-- EDITOR MODAL -->
+<div class="modal-overlay" id="editorModal">
+    <div class="modal" style="max-width:950px;">
+        <div class="modal-header">
+            <div class="modal-title"><span>✂️</span><span id="editorTitle">Редактор</span></div>
+            <button class="modal-close" onclick="closeEditor()">✕</button>
+        </div>
+        <div class="modal-tabs">
+            <button class="modal-tab active" data-mtab="basic"><span>⚙️</span><span>Основное</span></button>
+            <button class="modal-tab disabled" data-mtab="ai"><span>🤖</span><span>PRO AI</span><span class="tab-badge" style="font-size:0.65em;">СКОРО</span></button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-tab-content active" id="mtab-basic">
+                <div class="editor-video-container">
+                    <video id="editorVideo" controls playsinline></video>
+                    <div class="editor-time-display" id="editorTimeDisplay">0:00 / 0:00</div>
+                </div>
+
+                <div class="setting-section">
+                    <div class="setting-header"><div class="setting-icon">🎞️</div><span>Обрезка видео</span></div>
+                    <div class="timeline-wrapper">
+                        <div class="timeline-video-preview"><video id="timelineVideo" muted playsinline></video></div>
+                        <div class="timeline-track" id="timelineTrack">
+                            <div class="timeline-selection" id="timelineSelection"></div>
+                            <div class="timeline-thumb" id="startThumb"></div>
+                            <div class="timeline-thumb" id="endThumb"></div>
+                        </div>
+                    </div>
+                    <div class="timeline-info-row">
+                        <div class="time-box"><div class="time-label">Начало</div><div class="time-value" id="startTimeDisplay">0:00</div></div>
+                        <div class="time-box"><div class="time-label">Конец</div><div class="time-value" id="endTimeDisplay">0:00</div></div>
+                        <div class="time-box"><div class="time-label">Длительность</div><div class="time-value" id="durationDisplay">0:00</div></div>
+                        <div class="time-box highlight"><div class="time-label">Обрезано</div><div class="time-value" id="trimmedDisplay">0:00</div></div>
+                    </div>
+                    <div class="timeline-hint">💡 Перетаскивай оранжевые полоски — видео покажет кадр в этой позиции</div>
+                </div>
+
+                <div class="setting-section">
+                    <div class="setting-header"><div class="setting-icon">📐</div><span>Формат видео</span></div>
+                    <div class="format-grid">
+                        <div class="format-card active" data-ratio="9:16"><div class="format-preview" style="width:40px;height:70px;">9:16</div><div class="format-label">TikTok</div><div class="format-desc">Вертикальный</div></div>
+                        <div class="format-card" data-ratio="9:16"><div class="format-preview" style="width:40px;height:70px;">9:16</div><div class="format-label">YT Shorts</div><div class="format-desc">Вертикальный</div></div>
+                        <div class="format-card" data-ratio="16:9"><div class="format-preview" style="width:70px;height:40px;">16:9</div><div class="format-label">YouTube</div><div class="format-desc">Горизонтальный</div></div>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <div class="setting-header"><div class="setting-icon">🎵</div><span>Музыка</span></div>
+                    <div class="music-upload-row">
+                        <button class="music-upload-btn" onclick="document.getElementById('musicFileInput').click()">📁 Загрузить MP3</button>
+                        <input type="file" id="musicFileInput" accept="audio/*" hidden>
+                        <span class="music-current" id="musicCurrentName">Файл не выбран</span>
+                    </div>
+                    <div class="music-youtube-row">
+                        <input type="text" class="form-input" id="youtubeMusicUrl" placeholder="Или ссылка на YouTube..." style="flex:1;">
+                        <button class="music-download-btn" id="ytDownloadBtn" onclick="downloadYoutubeAudio()">⬇️</button>
+                    </div>
+                    <div class="music-list" id="musicList"><div class="music-list-empty">Загрузи музыку или вставь ссылку на YouTube</div></div>
+                    <div class="music-settings" id="musicSettings" style="display:none;">
+                        <div class="music-setting-row">
+                            <label class="music-setting-label"><span>🔊 Громкость</span><span class="music-setting-value" id="musicVolumeValue">35%</span></label>
+                            <input type="range" class="speed-slider" id="musicVolumeSlider" min="0" max="100" value="35">
+                        </div>
+                        <div class="music-setting-row">
+                            <label class="music-setting-label"><span>⏱️ Задержка</span><span class="music-setting-value" id="musicOffsetValue">0.0с</span></label>
+                            <input type="range" class="speed-slider" id="musicOffsetSlider" min="0" max="30" value="0" step="0.5">
+                            <div class="music-offset-presets">
+                                <button class="offset-preset active" data-offset="0">0с</button>
+                                <button class="offset-preset" data-offset="2">2с</button>
+                                <button class="offset-preset" data-offset="5">5с</button>
+                                <button class="offset-preset" data-offset="10">10с</button>
                             </div>
                         </div>
-                    `).join('') + '</div>';
-            } catch (e) {
-                console.error('Ошибка загрузки списка:', e);
+                        <div class="music-setting-row">
+                            <label class="mute-original-label"><input type="checkbox" id="muteOriginalCheckbox"><span>🔇 Выключить оригинальный звук</span></label>
+                        </div>
+                        <button class="music-remove-btn" onclick="removeMusic()">❌ Убрать музыку</button>
+                    </div>
+                </div>
+
+                <button class="process-btn" id="processBtn" onclick="processVideo()">🎬 Обработать видео</button>
+            </div>
+            <div class="modal-tab-content" id="mtab-ai">
+                <div class="disabled-content" style="padding:40px 20px;">
+                    <div class="disabled-icon">🤖</div><h3>PRO AI</h3>
+                    <p>Автоматическая обработка с AI.</p>
+                    <div class="coming-soon-badge">🚧 Скоро</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== АВТОРИЗАЦИЯ ====================
+const RH_TOKEN = localStorage.getItem('rh_token');
+const RH_LOGIN = localStorage.getItem('rh_login');
+if (!RH_TOKEN) { window.location.href = '/login'; }
+
+async function authFetch(url, options = {}) {
+    options.headers = options.headers || {};
+    options.headers['Authorization'] = 'Bearer ' + RH_TOKEN;
+    const response = await fetch(url, options);
+    if (response.status === 401) {
+        localStorage.removeItem('rh_token');
+        localStorage.removeItem('rh_login');
+        window.location.href = '/login';
+        return null;
+    }
+    return response;
+}
+
+const originalFetch = window.fetch;
+window.fetch = async function(url, options = {}) {
+    const urlStr = url.toString();
+    const publicPaths = ['/api/auth/', '/login', '/static/', '/favicon.ico', '/thumbnail'];
+    const isPublic = publicPaths.some(p => urlStr.includes(p));
+    if (!isPublic && RH_TOKEN) {
+        options.headers = options.headers || {};
+        options.headers['Authorization'] = 'Bearer ' + RH_TOKEN;
+    }
+    return originalFetch(url, options);
+};
+
+// ==================== TOOLBAR ====================
+function toggleToolbar() {
+    document.getElementById('toolbarDropdown').classList.toggle('show');
+    document.getElementById('toolbarToggle').classList.toggle('collapsed');
+}
+
+async function loadToolbarStats() {
+    try {
+        const response = await authFetch('/api/toolbar/stats');
+        if (!response) return;
+        const data = await response.json();
+        document.getElementById('statUploads').textContent = data.uploads.count;
+        document.getElementById('statProcessed').textContent = data.processed.count;
+        document.getElementById('statPublished').textContent = data.published.count;
+        document.getElementById('statSize').textContent = (data.total_size / 1024 / 1024).toFixed(1) + ' MB';
+        const userInfo = document.getElementById('userInfo');
+        if (userInfo) userInfo.innerHTML = '👤 <strong>' + (RH_LOGIN || 'admin') + '</strong><br><small>Сессий: ' + data.sessions + '</small>';
+    } catch (error) { console.error('Stats error:', error); }
+}
+
+function showNotification(message, type = 'info') {
+    const notif = document.createElement('div');
+    notif.className = 'notification ' + type;
+    notif.textContent = message;
+    document.body.appendChild(notif);
+    setTimeout(() => { notif.style.opacity = '0'; notif.style.transition = 'opacity 0.3s'; setTimeout(() => notif.remove(), 300); }, 3000);
+}
+
+async function toolbarAction(action) {
+    switch(action) {
+        case 'refresh': loadToolbarStats(); loadVideos(); showNotification('🔄 Обновлено', 'success'); break;
+        case 'clear': toggleToolbar(); break;
+        case 'dev': toggleToolbar(); break;
+        case 'logout':
+            if (confirm('Выйти?')) {
+                await authFetch('/api/auth/logout', { method: 'POST' });
+                localStorage.removeItem('rh_token');
+                localStorage.removeItem('rh_login');
+                window.location.href = '/login';
             }
+            break;
+    }
+}
+
+async function clearFolder(folder) {
+    const names = { uploads: 'Uploads', processed: 'Processed', thumbnails: 'Thumbnails', published: 'Published' };
+    if (!confirm('Очистить ' + names[folder] + '?')) return;
+    try {
+        const response = await authFetch('/api/toolbar/clear?folder=' + folder, { method: 'POST' });
+        if (response && response.ok) {
+            const result = await response.json();
+            showNotification('🧹 Удалено: ' + result.deleted, 'success');
+            loadToolbarStats(); loadVideos();
+        }
+    } catch (error) { showNotification('❌ ' + error.message, 'error'); }
+}
+
+async function showApiList() {
+    try {
+        const response = await authFetch('/api/toolbar/api-list');
+        if (!response) return;
+        const data = await response.json();
+        document.getElementById('devModalTitle').textContent = '📡 API Endpoints';
+        document.getElementById('devModalBody').innerHTML = '<div style="padding:10px;"><p style="margin-bottom:12px;color:#666;">Всего: <strong>' + data.count + '</strong></p><table style="width:100%;border-collapse:collapse;font-size:0.9em;"><tbody>' +
+            data.routes.map(r => '<tr><td style="padding:6px;border-bottom:1px solid #eee;"><span style="background:#FF6B35;color:white;padding:2px 8px;border-radius:4px;font-size:0.85em;font-weight:600;">' + r.method + '</span></td><td style="padding:6px;border-bottom:1px solid #eee;font-family:monospace;">' + r.path + '</td></tr>').join('') +
+            '</tbody></table></div>';
+        document.getElementById('devModal').style.display = 'flex';
+    } catch (error) { showNotification('❌ ' + error.message, 'error'); }
+}
+
+async function showRawData() {
+    try {
+        const v = await (await authFetch('/api/videos')).json();
+        const s = await (await authFetch('/api/toolbar/stats')).json();
+        document.getElementById('devModalTitle').textContent = '📊 Raw данные';
+        document.getElementById('devModalBody').innerHTML = '<div style="padding:10px;"><h3>Статистика</h3><pre style="background:#f5f5f5;padding:12px;border-radius:8px;overflow-x:auto;font-size:0.85em;">' + JSON.stringify(s, null, 2) + '</pre><h3 style="margin-top:16px;">Видео (' + v.count + ')</h3><pre style="background:#f5f5f5;padding:12px;border-radius:8px;overflow-x:auto;font-size:0.85em;max-height:300px;">' + JSON.stringify(v, null, 2) + '</pre></div>';
+        document.getElementById('devModal').style.display = 'flex';
+    } catch (error) { showNotification('❌ ' + error.message, 'error'); }
+}
+
+function closeDevModal() { document.getElementById('devModal').style.display = 'none'; }
+document.getElementById('devModal').addEventListener('click', (e) => { if (e.target.id === 'devModal') closeDevModal(); });
+document.addEventListener('click', (e) => {
+    const toolbar = document.getElementById('toolbar');
+    const dropdown = document.getElementById('toolbarDropdown');
+    if (toolbar && !toolbar.contains(e.target) && dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+        document.getElementById('toolbarToggle').classList.remove('collapsed');
+    }
+});
+
+// ==================== MAIN TABS ====================
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        if (tab.classList.contains('disabled')) { tab.style.animation = 'shake 0.4s ease'; setTimeout(() => tab.style.animation = '', 400); return; }
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'publish') refreshPublishVideos();
+    });
+});
+
+document.querySelectorAll('.modal-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        if (tab.classList.contains('disabled')) { tab.style.animation = 'shake 0.4s ease'; setTimeout(() => tab.style.animation = '', 400); return; }
+        document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.modal-tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('mtab-' + tab.dataset.mtab).classList.add('active');
+    });
+});
+
+// ==================== UPLOAD ====================
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const uploadStatus = document.getElementById('uploadStatus');
+const progressBar = document.getElementById('progressBar');
+const progressFill = document.getElementById('progressFill');
+
+fileInput.addEventListener('change', async (e) => { const file = e.target.files[0]; if (file) await uploadSingle(file); });
+['dragover', 'dragenter'].forEach(evt => { uploadArea.addEventListener(evt, (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); }); });
+['dragleave', 'drop'].forEach(evt => { uploadArea.addEventListener(evt, (e) => { e.preventDefault(); uploadArea.classList.remove('dragover'); }); });
+uploadArea.addEventListener('drop', async (e) => {
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('video/')) await uploadSingle(file);
+    else showStatus('❌ Загрузите видеофайл', 'error');
+});
+
+async function uploadSingle(file) {
+    showStatus('⏳ Загрузка...', 'loading');
+    progressBar.style.display = 'block'; progressFill.style.width = '30%';
+    const formData = new FormData(); formData.append('file', file);
+    try {
+        progressFill.style.width = '60%';
+        const response = await fetch('/api/upload', { method: 'POST', body: formData });
+        progressFill.style.width = '90%';
+        const result = await response.json();
+        if (response.ok) {
+            progressFill.style.width = '100%';
+            showStatus('✅ Загружено: ' + result.filename, 'success');
+            loadVideos();
+            setTimeout(() => { progressBar.style.display = 'none'; progressFill.style.width = '0%'; }, 1000);
+        } else { showStatus('❌ ' + result.detail, 'error'); progressBar.style.display = 'none'; }
+    } catch (error) { showStatus('❌ ' + error.message, 'error'); progressBar.style.display = 'none'; }
+    fileInput.value = '';
+}
+
+// ==================== VIDEOS LIST ====================
+let currentVideos = [];
+
+async function loadVideos() {
+    try {
+        const response = await fetch('/api/videos');
+        const data = await response.json();
+        currentVideos = data.videos || [];
+        const container = document.getElementById('videosContainer');
+        const countEl = document.getElementById('videoCount');
+        countEl.textContent = currentVideos.length > 0 ? '(' + currentVideos.length + ')' : '';
+
+        if (currentVideos.length === 0) {
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><h3>Пока пусто</h3><p>Загрузи первое видео</p></div>';
+            refreshPublishVideos(); return;
         }
 
-        async function deleteVideo(filename) {
-            if (!confirm('Удалить ' + filename + '?')) return;
-            const response = await fetch('/api/video/' + encodeURIComponent(filename), { method: 'DELETE' });
-            if (response.ok) { loadVideos(); }
-        }
+        container.innerHTML = '<div class="videos-grid">' + currentVideos.map(v => {
+            const cleanName = v.filename.replace(/^\d{8}_\d{6}_/, '').replace(/\.[^.]+$/, '');
+            const videoUrl = '/api/video/' + encodeURIComponent(v.filename);
+            return '<div class="video-card">' +
+                '<div class="video-preview-live" onclick="openViewer(\'' + v.filename.replace(/'/g, "\\'") + '\')">' +
+                    '<video src="' + videoUrl + '" muted loop playsinline preload="metadata" onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause();this.currentTime=0;"></video>' +
+                    '<div class="play-overlay"><div class="play-icon">▶</div></div>' +
+                    '<div class="video-badge">' + (v.type === 'processed' ? '✨' : '📹') + '</div>' +
+                '</div>' +
+                '<div class="video-name">' + cleanName + '</div>' +
+                '<div class="video-info">' + (v.size / 1024 / 1024).toFixed(1) + ' MB</div>' +
+                '<div class="video-actions">' +
+                    '<button class="btn btn-primary" onclick="openEditor(\'' + v.filename.replace(/'/g, "\\'") + '\')">✏️ Edit</button>' +
+                    '<button class="btn btn-publish" onclick="switchToPublish(\'' + v.filename.replace(/'/g, "\\'") + '\')">🚀</button>' +
+                    '<button class="btn btn-danger" onclick="deleteVideo(\'' + v.filename.replace(/'/g, "\\'") + '\')">🗑️</button>' +
+                '</div></div>';
+        }).join('') + '</div>';
 
-        function processVideo(filename) {
-            alert('Обработка будет добавлена на следующем шаге!\nФайл: ' + filename);
-        }
+        refreshPublishVideos();
+    } catch (error) { console.error('Ошибка загрузки видео:', error); }
+}
 
-        loadVideos();
-        setInterval(loadVideos, 10000);
-    </script>
+async function deleteVideo(filename) {
+    if (!confirm('Удалить "' + filename + '"?')) return;
+    try {
+        const response = await fetch('/api/video/' + encodeURIComponent(filename), { method: 'DELETE' });
+        if (response.ok) { showStatus('✅ Удалено', 'success'); loadVideos(); }
+    } catch (error) { showStatus('❌ ' + error.message, 'error'); }
+}
+
+function showStatus(message, type, el) {
+    const target = el || uploadStatus;
+    target.textContent = message;
+    target.className = 'status show ' + type;
+    if (type === 'success') setTimeout(() => target.classList.remove('show'), 4000);
+}
+
+// ==================== VIDEO VIEWER (просмотр поверх) ====================
+function openViewer(filename) {
+    const cleanName = filename.replace(/^\d{8}_\d{6}_/, '').replace(/\.[^.]+$/, '');
+    document.getElementById('viewerTitle').innerHTML = '<span>🎬</span><span>' + cleanName + '</span>';
+    document.getElementById('viewerVideo').src = '/api/video/' + encodeURIComponent(filename);
+    document.getElementById('viewerModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeViewer() {
+    document.getElementById('viewerModal').classList.remove('active');
+    document.body.style.overflow = '';
+    const v = document.getElementById('viewerVideo');
+    v.pause(); v.src = '';
+}
+
+document.getElementById('viewerModal').addEventListener('click', (e) => { if (e.target.id === 'viewerModal') closeViewer(); });
+
+// ==================== EDITOR ====================
+let currentVideo = null;
+let videoDuration = 0;
+let selectedMusic = null;
+let timelineStart = 0;
+let timelineEnd = 100;
+let draggingThumb = null;
+
+const editorModal = document.getElementById('editorModal');
+const editorVideo = document.getElementById('editorVideo');
+const timelineVideo = document.getElementById('timelineVideo');
+const editorTitle = document.getElementById('editorTitle');
+const timelineTrack = document.getElementById('timelineTrack');
+const startThumb = document.getElementById('startThumb');
+const endThumb = document.getElementById('endThumb');
+const processBtn = document.getElementById('processBtn');
+
+function openEditor(filename) {
+    currentVideo = filename;
+    selectedMusic = null;
+    timelineStart = 0;
+    timelineEnd = 100;
+    draggingThumb = null;
+    
+    const cleanName = filename.replace(/^\d{8}_\d{6}_/, '').replace(/\.[^.]+$/, '');
+    editorTitle.textContent = cleanName;
+    
+    const videoUrl = '/api/video/' + encodeURIComponent(filename);
+    editorVideo.src = videoUrl;
+    timelineVideo.src = videoUrl;
+    
+    editorModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    updateTimelineVisuals();
+    
+    document.getElementById('musicSettings').style.display = 'none';
+    document.getElementById('musicCurrentName').textContent = 'Файл не выбран';
+    document.getElementById('youtubeMusicUrl').value = '';
+    document.getElementById('muteOriginalCheckbox').checked = false;
+    document.getElementById('musicVolumeSlider').value = 35;
+    document.getElementById('musicOffsetSlider').value = 0;
+    document.getElementById('musicVolumeValue').textContent = '35%';
+    document.getElementById('musicOffsetValue').textContent = '0.0с';
+    document.querySelectorAll('.offset-preset').forEach(p => p.classList.remove('active'));
+    document.querySelector('.offset-preset[data-offset="0"]').classList.add('active');
+
+    loadMusicList();
+}
+
+function closeEditor() {
+    editorModal.classList.remove('active');
+    document.body.style.overflow = '';
+    editorVideo.pause(); editorVideo.src = '';
+    timelineVideo.pause(); timelineVideo.src = '';
+    currentVideo = null; selectedMusic = null;
+    draggingThumb = null;
+}
+
+editorModal.addEventListener('click', (e) => { if (e.target.id === 'editorModal') closeEditor(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (editorModal.classList.contains('active')) closeEditor(); } });
+
+editorVideo.addEventListener('loadedmetadata', () => {
+    videoDuration = editorVideo.duration;
+    updateTimelineDisplay();
+    timelineVideo.currentTime = 0;
+});
+
+editorVideo.addEventListener('timeupdate', () => {
+    const cur = editorVideo.currentTime;
+    const dur = editorVideo.duration || 1;
+    document.getElementById('editorTimeDisplay').textContent = formatTime(cur) + ' / ' + formatTime(dur);
+});
+
+// ===== TIMELINE DRAG =====
+function getTimelinePosition(e) {
+    const rect = timelineTrack.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const x = clientX - rect.left;
+    return Math.max(0, Math.min(100, (x / rect.width) * 100));
+}
+
+function updateTimelineVisuals() {
+    const sel = document.getElementById('timelineSelection');
+    sel.style.left = timelineStart + '%';
+    sel.style.width = (timelineEnd - timelineStart) + '%';
+    
+    startThumb.style.left = timelineStart + '%';
+    endThumb.style.left = timelineEnd + '%';
+    
+    updateTimelineDisplay();
+    updateTimelinePreview();
+}
+
+function updateTimelinePreview() {
+    const startSec = (timelineStart / 100) * videoDuration;
+    if (timelineVideo.duration && Math.abs(timelineVideo.currentTime - startSec) > 0.2) {
+        timelineVideo.currentTime = startSec;
+    }
+}
+
+function updateTimelineDisplay() {
+    const startSec = (timelineStart / 100) * videoDuration;
+    const endSec = (timelineEnd / 100) * videoDuration;
+    document.getElementById('startTimeDisplay').textContent = formatTime(startSec);
+    document.getElementById('endTimeDisplay').textContent = formatTime(endSec);
+    document.getElementById('durationDisplay').textContent = formatTime(videoDuration);
+    document.getElementById('trimmedDisplay').textContent = formatTime(endSec - startSec);
+}
+
+function formatTime(sec) {
+    if (!sec || isNaN(sec)) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ':' + s.toString().padStart(2, '0');
+}
+
+// Mouse/Touch events для thumb
+startThumb.addEventListener('mousedown', (e) => { e.stopPropagation(); draggingThumb = 'start'; });
+endThumb.addEventListener('mousedown', (e) => { e.stopPropagation(); draggingThumb = 'end'; });
+startThumb.addEventListener('touchstart', (e) => { e.stopPropagation(); draggingThumb = 'start'; });
+endThumb.addEventListener('touchstart', (e) => { e.stopPropagation(); draggingThumb = 'end'; });
+
+document.addEventListener('mousemove', (e) => {
+    if (!draggingThumb) return;
+    const pos = getTimelinePosition(e);
+    if (draggingThumb === 'start') {
+        timelineStart = Math.min(pos, timelineEnd - 3);
+    } else if (draggingThumb === 'end') {
+        timelineEnd = Math.max(pos, timelineStart + 3);
+    }
+    updateTimelineVisuals();
+});
+
+document.addEventListener('touchmove', (e) => {
+    if (!draggingThumb) return;
+    const pos = getTimelinePosition(e);
+    if (draggingThumb === 'start') {
+        timelineStart = Math.min(pos, timelineEnd - 3);
+    } else if (draggingThumb === 'end') {
+        timelineEnd = Math.max(pos, timelineStart + 3);
+    }
+    updateTimelineVisuals();
+});
+
+document.addEventListener('mouseup', () => { draggingThumb = null; });
+document.addEventListener('touchend', () => { draggingThumb = null; });
+
+// Клик на трек — двигаем ближайший thumb
+timelineTrack.addEventListener('click', (e) => {
+    if (draggingThumb) return;
+    const pos = getTimelinePosition(e);
+    const distToStart = Math.abs(pos - timelineStart);
+    const distToEnd = Math.abs(pos - timelineEnd);
+    
+    if (distToStart < distToEnd) {
+        timelineStart = Math.min(pos, timelineEnd - 3);
+    } else {
+        timelineEnd = Math.max(pos, timelineStart + 3);
+    }
+    updateTimelineVisuals();
+});
+
+// ===== FORMAT CARDS =====
+document.querySelectorAll('.format-card').forEach(card => {
+    card.addEventListener('click', () => {
+        document.querySelectorAll('.format-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+    });
+});
+
+// ===== MUSIC =====
+document.getElementById('musicFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const formData = new FormData(); formData.append('file', file);
+    try {
+        const response = await fetch('/api/upload-music', { method: 'POST', body: formData });
+        const result = await response.json();
+        if (response.ok) {
+            selectedMusic = result.music_id;
+            document.getElementById('musicCurrentName').textContent = '✅ ' + result.filename;
+            document.getElementById('musicSettings').style.display = 'block';
+            loadMusicList();
+        } else alert('❌ ' + result.detail);
+    } catch (error) { alert('❌ ' + error.message); }
+    e.target.value = '';
+});
+
+async function downloadYoutubeAudio() {
+    const url = document.getElementById('youtubeMusicUrl').value.trim();
+    if (!url) { alert('Вставь ссылку на YouTube'); return; }
+    const btn = document.getElementById('ytDownloadBtn');
+    btn.disabled = true; btn.textContent = '⏳';
+    try {
+        const response = await fetch('/api/youtube-audio', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+        });
+        const result = await response.json();
+        if (response.ok) {
+            selectedMusic = result.music_id;
+            document.getElementById('musicCurrentName').textContent = '✅ ' + result.title;
+            document.getElementById('musicSettings').style.display = 'block';
+            document.getElementById('youtubeMusicUrl').value = '';
+            loadMusicList();
+        } else alert('❌ ' + result.detail);
+    } catch (error) { alert('❌ ' + error.message); }
+    finally { btn.disabled = false; btn.textContent = '⬇️'; }
+}
+
+async function loadMusicList() {
+    try {
+        const response = await fetch('/api/music');
+        const data = await response.json();
+        const container = document.getElementById('musicList');
+        if (!data.music || data.music.length === 0) {
+            container.innerHTML = '<div class="music-list-empty">Загрузи музыку или вставь ссылку на YouTube</div>'; return;
+        }
+        container.innerHTML = data.music.map(m => {
+            const sizeMB = (m.size / 1024 / 1024).toFixed(1);
+            const isSelected = selectedMusic === m.music_id;
+            return '<div class="music-item ' + (isSelected ? 'selected' : '') + '" onclick="selectMusic(\'' + m.music_id + '\')">' +
+                '<span class="music-item-name">🎵 ' + m.filename + '</span>' +
+                '<span class="music-item-size">' + sizeMB + ' MB</span>' +
+                '<button class="music-item-btn" onclick="event.stopPropagation();deleteMusic(\'' + m.music_id + '\')">🗑️</button></div>';
+        }).join('');
+    } catch (error) { console.error('Music error:', error); }
+}
+
+function selectMusic(musicId) {
+    selectedMusic = musicId;
+    document.getElementById('musicSettings').style.display = 'block';
+    loadMusicList();
+}
+
+async function deleteMusic(musicId) {
+    if (!confirm('Удалить трек?')) return;
+    try {
+        const response = await fetch('/api/music/' + musicId, { method: 'DELETE' });
+        if (response.ok) {
+            if (selectedMusic === musicId) {
+                selectedMusic = null;
+                document.getElementById('musicSettings').style.display = 'none';
+                document.getElementById('musicCurrentName').textContent = 'Файл не выбран';
+            }
+            loadMusicList();
+        }
+    } catch (error) { alert('❌ ' + error.message); }
+}
+
+function removeMusic() {
+    selectedMusic = null;
+    document.getElementById('musicSettings').style.display = 'none';
+    document.getElementById('musicCurrentName').textContent = 'Файл не выбран';
+    loadMusicList();
+}
+
+document.getElementById('musicVolumeSlider').addEventListener('input', (e) => {
+    document.getElementById('musicVolumeValue').textContent = e.target.value + '%';
+});
+document.getElementById('musicOffsetSlider').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value).toFixed(1);
+    document.getElementById('musicOffsetValue').textContent = val + 'с';
+    document.querySelectorAll('.offset-preset').forEach(p => {
+        p.classList.toggle('active', parseFloat(p.dataset.offset) === parseFloat(val));
+    });
+});
+document.querySelectorAll('.offset-preset').forEach(preset => {
+    preset.addEventListener('click', () => {
+        const offset = parseFloat(preset.dataset.offset);
+        document.getElementById('musicOffsetSlider').value = offset;
+        document.getElementById('musicOffsetValue').textContent = offset.toFixed(1) + 'с';
+        document.querySelectorAll('.offset-preset').forEach(p => p.classList.remove('active'));
+        preset.classList.add('active');
+    });
+});
+
+async function processVideo() {
+    if (!currentVideo) return;
+    const startSec = (timelineStart / 100) * videoDuration;
+    const endSec = (timelineEnd / 100) * videoDuration;
+    const activeCard = document.querySelector('.format-card.active');
+    const aspectRatio = activeCard.dataset.ratio;
+
+    const config = {
+        start_time: startSec > 0.5 ? startSec : null,
+        end_time: endSec < videoDuration - 0.5 ? endSec : null,
+        aspect_ratio: aspectRatio,
+        music_path: selectedMusic,
+        music_volume: parseInt(document.getElementById('musicVolumeSlider').value) / 100,
+        music_offset: parseFloat(document.getElementById('musicOffsetSlider').value),
+        mute_original: document.getElementById('muteOriginalCheckbox').checked,
+    };
+
+    processBtn.disabled = true; processBtn.innerHTML = '⏳ Обработка...';
+    try {
+        const response = await fetch('/api/video/' + encodeURIComponent(currentVideo) + '/process', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(config)
+        });
+        const result = await response.json();
+        if (response.ok) {
+            alert('✅ Готово!\nФайл: ' + result.output_filename);
+            closeEditor(); loadVideos();
+        } else alert('❌ ' + result.detail);
+    } catch (error) { alert('❌ ' + error.message); }
+    finally { processBtn.disabled = false; processBtn.innerHTML = '🎬 Обработать видео'; }
+}
+
+// ==================== PUBLISH ====================
+let selectedPlatform = 'tiktok';
+let selectedPublishVideo = null;
+const validationBox = document.getElementById('validationBox');
+const validationTitle = document.getElementById('validationTitle');
+const validationList = document.getElementById('validationList');
+const publishBtn = document.getElementById('publishBtn');
+const publishStatus = document.getElementById('publishStatus');
+const aiBtn = document.getElementById('aiBtn');
+
+function refreshPublishVideos() {
+    const grid = document.getElementById('publishVideoGrid');
+    if (!currentVideos || currentVideos.length === 0) {
+        grid.innerHTML = '<div class="video-grid-empty">Сначала загрузи видео</div>';
+        selectedPublishVideo = null; publishBtn.disabled = true; validationBox.classList.remove('show'); return;
+    }
+    grid.innerHTML = currentVideos.map(v => {
+        const cleanName = v.filename.replace(/^\d{8}_\d{6}_/, '').replace(/\.[^.]+$/, '').slice(0, 20);
+        const typeBadge = v.type === 'processed' ? '✨' : '📹';
+        return '<div class="video-option ' + (selectedPublishVideo === v.filename ? 'selected' : '') + '" data-filename="' + v.filename + '" onclick="selectPublishVideo(\'' + v.filename.replace(/'/g, "\\'") + '\')">' +
+            '<img src="/api/video/' + encodeURIComponent(v.filename) + '/thumbnail" alt="' + cleanName + '" loading="lazy" onerror="this.style.display=\'none\';">' +
+            '<div class="video-option-meta">' + typeBadge + '</div>' +
+            '<div class="video-option-label">' + cleanName + '</div></div>';
+    }).join('');
+}
+
+function selectPublishVideo(filename) {
+    selectedPublishVideo = filename;
+    document.querySelectorAll('.video-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.filename === filename);
+    });
+    document.getElementById('titleInput').value = '';
+    document.getElementById('descInput').value = '';
+    document.getElementById('hashtagsDisplay').innerHTML = '<span style="color:var(--text-light);opacity:0.6;font-size:0.85em;">Нажми «Сгенерировать»</span>';
+    validateVideoForPlatform();
+}
+
+document.querySelectorAll('.platform-card').forEach(card => {
+    card.addEventListener('click', () => {
+        document.querySelectorAll('.platform-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectedPlatform = card.dataset.platform;
+        validateVideoForPlatform();
+    });
+});
+
+function switchToPublish(filename) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector('.tab[data-tab="publish"]').classList.add('active');
+    document.getElementById('tab-publish').classList.add('active');
+    refreshPublishVideos();
+    if (filename) selectPublishVideo(filename);
+}
+
+async function validateVideoForPlatform() {
+    const filename = selectedPublishVideo;
+    if (!filename) { validationBox.classList.remove('show'); publishBtn.disabled = true; return; }
+    try {
+        const response = await fetch('/api/video/' + encodeURIComponent(filename) + '/validate?platform=' + selectedPlatform, { method: 'POST' });
+        const result = await response.json();
+        validationBox.classList.add('show'); validationBox.className = 'validation-box show';
+        if (result.valid && result.warnings.length === 0) {
+            validationBox.classList.add('valid');
+            validationTitle.innerHTML = '✅ Видео готово к публикации';
+            validationList.innerHTML = '<li>Разрешение: ' + result.video_info.width + '×' + result.video_info.height + '</li><li>Длительность: ' + result.video_info.duration.toFixed(1) + 'с</li><li>Формат: ' + result.video_info.aspect_ratio + '</li>';
+            publishBtn.disabled = false;
+        } else if (result.valid) {
+            validationBox.classList.add('warning');
+            validationTitle.innerHTML = '⚠️ Можно опубликовать, но есть предупреждения';
+            validationList.innerHTML = result.warnings.map(w => '<li>⚠️ ' + w + '</li>').join('');
+            publishBtn.disabled = false;
+        } else {
+            validationBox.classList.add('invalid');
+            validationTitle.innerHTML = '❌ Видео не соответствует платформе';
+            validationList.innerHTML = result.errors.map(e => '<li>❌ ' + e + '</li>').join('') +
+                (result.suggestions.length ? '<li style="margin-top:8px;font-weight:600;">💡 Исправления:</li>' + result.suggestions.map(s => '<li>→ ' + s.label + '</li>').join('') : '');
+            publishBtn.disabled = true;
+        }
+    } catch (error) {
+        validationBox.classList.add('show', 'invalid');
+        validationTitle.innerHTML = '❌ Ошибка валидации';
+        validationList.innerHTML = '<li>' + error.message + '</li>';
+        publishBtn.disabled = true;
+    }
+}
+
+async function generateAIMetadata() {
+    const filename = selectedPublishVideo;
+    if (!filename) { showStatus('❌ Выбери видео', 'error', publishStatus); return; }
+    aiBtn.disabled = true; aiBtn.textContent = '⏳ Анализирую...';
+    try {
+        const response = await fetch('/api/ai/metadata', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename, platform: selectedPlatform })
+        });
+        const result = await response.json();
+        if (response.ok) {
+            document.getElementById('titleInput').value = result.title;
+            document.getElementById('descInput').value = result.description;
+            document.getElementById('hashtagsDisplay').innerHTML = result.hashtags.map(h => '<span class="hashtag-chip">#' + h + '</span>').join('');
+            showStatus('✨ Тема: ' + result.topic, 'success', publishStatus);
+        } else showStatus('❌ ' + result.detail, 'error', publishStatus);
+    } catch (error) { showStatus('❌ ' + error.message, 'error', publishStatus); }
+    finally { aiBtn.disabled = false; aiBtn.textContent = '🤖 Сгенерировать'; }
+}
+
+async function publishVideo() {
+    const filename = selectedPublishVideo;
+    const title = document.getElementById('titleInput').value.trim();
+    const description = document.getElementById('descInput').value.trim();
+    const hashtags = Array.from(document.querySelectorAll('.hashtag-chip')).map(el => el.textContent.replace('#', ''));
+    if (!filename || !title) { showStatus('❌ Выбери видео и заполни название', 'error', publishStatus); return; }
+    publishBtn.disabled = true; publishBtn.innerHTML = '<span>⏳</span><span>Публикую...</span>';
+    try {
+        const response = await fetch('/api/publish', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename, platform: selectedPlatform, title, description, hashtags })
+        });
+        const result = await response.json();
+        if (response.ok) {
+            showStatus(result.message, 'success', publishStatus);
+            alert('🚀 Опубликовано на ' + result.platform + '!\n\nПуть: ' + result.published_path);
+        } else {
+            const err = typeof result.detail === 'object' ? (result.detail.errors || []).join('\n') : result.detail;
+            showStatus('❌ ' + err, 'error', publishStatus);
+        }
+    } catch (error) { showStatus('❌ ' + error.message, 'error', publishStatus); }
+    finally { publishBtn.disabled = false; publishBtn.innerHTML = '<span>🚀</span><span>Опубликовать</span>'; }
+}
+
+// ==================== INIT ====================
+loadVideos();
+loadToolbarStats();
+setInterval(loadVideos, 10000);
+setInterval(loadToolbarStats, 15000);
+// ==================== SCHEDULE ====================
+async function connectTikTok() {
+    try {
+        const response = await authFetch('/api/tiktok/auth');
+        const data = await response.json();
+        if (response.ok) {
+            window.open(data.auth_url, '_blank');
+        } else {
+            alert('❌ ' + data.detail);
+        }
+    } catch (error) {
+        alert('❌ Ошибка: ' + error.message);
+    }
+}
+
+async function checkTikTokAccount() {
+    try {
+        const response = await authFetch('/api/tiktok/account');
+        const data = await response.json();
+        const container = document.getElementById('tiktokAccountStatus');
+        
+        if (data.connected) {
+            container.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; background:rgba(76,175,80,0.1); border-radius:12px;">
+                    <div>
+                        <div style="font-weight:700; color:white; font-size:1.1em;">✅ ${data.username}</div>
+                        <div style="font-size:0.85em; color:var(--text-light); opacity:0.8;">
+                            Токен действителен до: ${new Date(data.token_expires_at).toLocaleString('ru-RU')}
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="disconnectTikTok()">Отключить</button>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔗</div>
+                    <h3>TikTok не подключён</h3>
+                    <p>Подключи аккаунт для автоматической публикации</p>
+                    <button class="upload-btn" onclick="connectTikTok()" style="margin-top:16px;">
+                        🔗 Подключить TikTok
+                    </button>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('TikTok account error:', error);
+    }
+}
+
+async function disconnectTikTok() {
+    if (!confirm('Отключить TikTok аккаунт?')) return;
+    try {
+        const response = await authFetch('/api/tiktok/account', { method: 'DELETE' });
+        if (response.ok) {
+            checkTikTokAccount();
+            showNotification('TikTok отключён', 'success');
+        }
+    } catch (error) {
+        alert('❌ Ошибка: ' + error.message);
+    }
+}
+
+async function schedulePublish() {
+    const video = document.getElementById('scheduleVideoSelect').value;
+    const platform = document.getElementById('schedulePlatform').value;
+    const dateTime = document.getElementById('scheduleDateTime').value;
+    const title = document.getElementById('scheduleTitle').value.trim();
+    const description = document.getElementById('scheduleDescription').value.trim();
+    const hashtagsStr = document.getElementById('scheduleHashtags').value.trim();
+    
+    if (!video || !dateTime || !title) {
+        showStatus('❌ Заполни видео, дату и название', 'error', document.getElementById('scheduleStatus'));
+        return;
+    }
+    
+    const hashtags = hashtagsStr ? hashtagsStr.split(',').map(h => h.trim()).filter(h => h) : [];
+    
+    try {
+        const response = await authFetch('/api/schedule', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                video_filename: video,
+                platform,
+                title,
+                description,
+                hashtags,
+                scheduled_at: new Date(dateTime).toISOString()
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showStatus('✅ ' + result.message, 'success', document.getElementById('scheduleStatus'));
+            loadScheduledPosts();
+            // Очищаем форму
+            document.getElementById('scheduleTitle').value = '';
+            document.getElementById('scheduleDescription').value = '';
+            document.getElementById('scheduleHashtags').value = '';
+        } else {
+            showStatus('❌ ' + result.detail, 'error', document.getElementById('scheduleStatus'));
+        }
+    } catch (error) {
+        showStatus('❌ Ошибка: ' + error.message, 'error', document.getElementById('scheduleStatus'));
+    }
+}
+
+async function loadScheduledPosts() {
+    try {
+        const response = await authFetch('/api/schedule');
+        const data = await response.json();
+        const container = document.getElementById('scheduledPostsList');
+        
+        if (!data.posts || data.posts.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <h3>Нет запланированных публикаций</h3>
+                    <p>Создай первую публикацию выше</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = data.posts.map(p => {
+            const statusClass = 'status-' + p.status;
+            const statusText = {
+                'scheduled': '⏳ Запланировано',
+                'uploading': '⬆️ Загрузка...',
+                'published': '✅ Опубликовано',
+                'failed': '❌ Ошибка',
+                'cancelled': '⛔ Отменено'
+            }[p.status] || p.status;
+            
+            const scheduledDate = new Date(p.scheduled_at).toLocaleString('ru-RU');
+            const canCancel = p.status === 'scheduled';
+            
+            return `
+                <div class="schedule-item">
+                    <div class="schedule-item-info">
+                        <div class="schedule-item-title">${p.title}</div>
+                        <div class="schedule-item-meta">
+                            ${p.platform} • ${p.hashtags.join(', ')}
+                        </div>
+                        <div class="schedule-item-time">📅 ${scheduledDate}</div>
+                        ${p.error_message ? `<div style="color:#FF5252; font-size:0.85em; margin-top:4px;">⚠️ ${p.error_message}</div>` : ''}
+                    </div>
+                    <div class="schedule-item-status ${statusClass}">${statusText}</div>
+                    ${canCancel ? `<button class="btn btn-danger" onclick="cancelPost(${p.id})">Отменить</button>` : ''}
+                </div>
+            `;
+        }).join('');
+    } catch (error) {
+        console.error('Scheduled posts error:', error);
+    }
+}
+
+async function cancelPost(postId) {
+    if (!confirm('Отменить эту публикацию?')) return;
+    try {
+        const response = await authFetch(`/api/schedule/${postId}`, { method: 'DELETE' });
+        if (response.ok) {
+            showNotification('Публикация отменена', 'success');
+            loadScheduledPosts();
+        }
+    } catch (error) {
+        alert('❌ Ошибка: ' + error.message);
+    }
+}
+
+function updateScheduleVideoSelect() {
+    const select = document.getElementById('scheduleVideoSelect');
+    if (!select) return;
+    
+    select.innerHTML = '<option value="">— Выбери видео —</option>' +
+        currentVideos.map(v => `<option value="${v.filename}">${v.filename.replace(/^\d{8}_\d{6}_/, '').replace(/\.[^.]+$/, '')}</option>`).join('');
+}
+
+// Загружаем при переключении на вкладку
+document.querySelector('.tab[data-tab="schedule"]').addEventListener('click', () => {
+    checkTikTokAccount();
+    loadScheduledPosts();
+    updateScheduleVideoSelect();
+});
+
+// Устанавливаем минимальное время (сейчас + 5 минут)
+const now = new Date();
+now.setMinutes(now.getMinutes() + 5);
+const minDateTime = now.toISOString().slice(0, 16);
+document.getElementById('scheduleDateTime').min = minDateTime;
+
+</script>
 </body>
 </html>

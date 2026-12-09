@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedHead publ — Вход 🦊</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+    background: linear-gradient(135deg, #FF9A56 0%, #FF6B35 50%, #F7931E 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; position: relative; overflow: hidden;
+}
+body::before, body::after {
+    content: ''; position: fixed; border-radius: 50%; filter: blur(100px);
+    opacity: 0.5; z-index: 0; pointer-events: none;
+}
+body::before { width: 600px; height: 600px; background: #FFB88C; top: -250px; right: -250px; }
+body::after { width: 500px; height: 500px; background: #FF8C5A; bottom: -200px; left: -200px; }
+.login-container { position: relative; z-index: 1; width: 100%; max-width: 420px; animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.login-card {
+    background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 24px;
+    padding: 40px 32px; box-shadow: 0 20px 60px rgba(255, 107, 53, 0.3);
+}
+.logo { text-align: center; margin-bottom: 32px; }
+.logo-icon { font-size: 3.5em; display: block; margin-bottom: 12px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.logo-title { font-size: 1.8em; font-weight: 800; color: white; letter-spacing: -0.5px; }
+.logo-title .accent { color: #FFD700; }
+.logo-subtitle { color: rgba(255, 255, 255, 0.85); font-size: 0.95em; margin-top: 6px; }
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; color: white; font-weight: 600; font-size: 0.85em; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-input {
+    width: 100%; padding: 14px 16px; border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.95);
+    color: #2D1810; font-size: 1em; font-family: inherit; transition: all 0.3s;
+}
+.form-input:focus { outline: none; border-color: white; background: white; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25); }
+.form-input::placeholder { color: #999; }
+.login-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 14px;
+    background: white; color: #FF6B35; font-size: 1.05em; font-weight: 700;
+    cursor: pointer; transition: all 0.3s; margin-top: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.login-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); }
+.login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.error-message {
+    background: rgba(255, 82, 82, 0.25); border: 1px solid rgba(255, 82, 82, 0.5);
+    color: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px;
+    font-size: 0.9em; font-weight: 500; display: none; animation: shake 0.4s ease;
+}
+.error-message.show { display: block; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.hint { text-align: center; margin-top: 20px; color: rgba(255, 255, 255, 0.75); font-size: 0.85em; }
+.hint code { background: rgba(0, 0, 0, 0.2); padding: 2px 8px; border-radius: 6px; font-family: 'SF Mono', Monaco, monospace; color: white; }
+.footer { text-align: center; margin-top: 24px; color: rgba(255, 255, 255, 0.7); font-size: 0.8em; }
+.loading-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255, 107, 53, 0.3); border-top-color: #FF6B35; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-card">
+        <div class="logo">
+            <span class="logo-icon">🦊</span>
+            <div class="logo-title">RedHead <span class="accent">publ</span></div>
+            <div class="logo-subtitle">AI-powered видео редактор</div>
+        </div>
+        <div class="error-message" id="errorMsg">❌ Неверный логин или пароль</div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label" for="login">Логин</label>
+                <input type="text" id="login" class="form-input" placeholder="Введите логин" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Пароль</label>
+                <input type="password" id="password" class="form-input" placeholder="Введите пароль" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="login-btn" id="loginBtn"><span>🔐</span><span>Войти</span></button>
+        </form>
+        <div class="hint">Подсказка: <code>admin</code> / <code>admin</code></div>
+    </div>
+    <div class="footer">© 2026 RedHead publ • v0.5.0</div>
+</div>
+<script>
+const form = document.getElementById('loginForm');
+const loginInput = document.getElementById('login');
+const passwordInput = document.getElementById('password');
+const loginBtn = document.getElementById('loginBtn');
+const errorMsg = document.getElementById('errorMsg');
+
+// Если уже есть токен — сразу на главную
+if (localStorage.getItem('rh_token')) {
+    window.location.href = '/';
+}
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.classList.remove('show');
+    const login = loginInput.value.trim();
+    const password = passwordInput.value;
+    if (!login || !password) { showError('Заполните все поля'); return; }
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="loading-spinner"></span><span>Входим...</span>';
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login, password })
+        });
+        const result = await response.json();
+        if (response.ok) {
+            localStorage.setItem('rh_token', result.token);
+            localStorage.setItem('rh_login', result.login);
+            window.location.href = '/';
+        } else {
+            showError(result.detail || 'Ошибка входа');
+            resetButton();
+        }
+    } catch (error) {
+        showError('Ошибка соединения: ' + error.message);
+        resetButton();
+    }
+});
+
+function showError(msg) {
+    errorMsg.textContent = '❌ ' + msg;
+    errorMsg.classList.add('show');
+    setTimeout(() => errorMsg.classList.remove('show'), 4000);
+}
+
+function resetButton() {
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = '<span>🔐</span><span>Войти</span>';
+    passwordInput.value = '';
+    passwordInput.focus();
+}
+
+loginInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') passwordInput.focus(); });
+loginInput.focus();
+</script>
+</body>
+</html>

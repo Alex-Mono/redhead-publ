@@ -1,20 +1,15 @@
-# Веб-фреймворк
-fastapi==0.104.1
+﻿fastapi==0.104.1
 uvicorn[standard]==0.24.0
 python-multipart==0.0.6
-
-# Обработка видео
+python-dotenv==1.0.0
 moviepy==1.0.3
 opencv-python==4.8.1.78
 Pillow==10.1.0
-
-# Работа с данными
 numpy==1.26.2
 sqlalchemy==2.0.23
 pydantic==2.5.0
-
-# Утилиты
-python-dotenv==1.0.0
 aiofiles==23.2.1
 requests==2.31.0
 apscheduler==3.10.4
+yt-dlp
+gunicorn==21.2.0
