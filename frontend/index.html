@@ -986,59 +986,20 @@ header { text-align: center; margin-bottom: 32px; animation: fadeInDown 0.6s eas
 <script>
 // ============ АВТОРИЗАЦИЯ ============
 const RH_TOKEN = localStorage.getItem('rh_token');
-const RH_LOGIN = localStorage.getItem('rh_login');
+if (!RH_TOKEN) { window.location.href = '/login'; }
 
-// Если нет токена — редирект на вход
-if (!RH_TOKEN) {
-    window.location.href = '/login';
-}
-
-// Переопределяем fetch чтобы токен добавлялся автоматически
 const originalFetch = window.fetch;
 window.fetch = async function(url, options = {}) {
     const urlStr = url.toString();
     const publicPaths = ['/api/auth/', '/login', '/static/', '/favicon.ico'];
     const isPublic = publicPaths.some(p => urlStr.includes(p));
-    
     if (!isPublic && RH_TOKEN) {
         options.headers = options.headers || {};
         options.headers['Authorization'] = 'Bearer ' + RH_TOKEN;
     }
-    
-    const response = await originalFetch(url, options);
-    
-    // Если 401 — токен истёк, редирект на вход
-    if (response.status === 401) {
-        localStorage.removeItem('rh_token');
-        localStorage.removeItem('rh_login');
-        window.location.href = '/login';
-    }
-    
-    return response;
+    return originalFetch(url, options);
 };
 
-// Добавляем кнопку выхода в toolbar (если есть)
-function addLogoutButton() {
-    const toolbarActions = document.querySelector('.toolbar-actions');
-    if (toolbarActions && !document.querySelector('.logout-btn')) {
-        const logoutBtn = document.createElement('button');
-        logoutBtn.className = 'toolbar-btn logout-btn';
-        logoutBtn.innerHTML = '👤';
-        logoutBtn.title = 'Выйти';
-        logoutBtn.onclick = async () => {
-            if (confirm('Выйти из системы?')) {
-                await fetch('/api/auth/logout', { method: 'POST' });
-                localStorage.removeItem('rh_token');
-                localStorage.removeItem('rh_login');
-                window.location.href = '/login';
-            }
-        };
-        toolbarActions.insertBefore(logoutBtn, toolbarActions.firstChild);
-    }
-}
-
-// Вызываем после загрузки страницы
-setTimeout(addLogoutButton, 1000);
 // ==================== TOOLBAR ====================
 function toggleToolbar() {
     document.getElementById('toolbarDropdown').classList.toggle('show');
