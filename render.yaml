@@ -2,20 +2,19 @@ services:
   - type: web
     name: redhead-publ
     env: python
-    buildCommand: pip install -r requirements.txt
+    plan: free
+    pythonVersion: 3.11.9
+    buildCommand: |
+      apt-get update && apt-get install -y ffmpeg libjpeg-dev zlib1g-dev
+      pip install --upgrade pip
+      pip install -r requirements.txt
     startCommand: cd backend && python main.py
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.0
+        value: 3.11.9
       - key: HOST
         value: 0.0.0.0
       - key: PORT
         value: 10000
       - key: DEBUG
         value: false
-      - key: TIKTOK_CLIENT_KEY
-        value: твой_ключ_потом
-      - key: TIKTOK_CLIENT_SECRET
-        value: твой_секрет_потом
-      - key: TIKTOK_REDIRECT_URI
-        value: https://redhead-publ.onrender.com/api/tiktok/callback
