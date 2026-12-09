@@ -1067,9 +1067,9 @@ async def list_scheduler_jobs(request: Request):
     
 # ==================== ЗАПУСК ====================
 if __name__ == "__main__":
-    host = os.getenv("HOST", "0.0.0.0")
-    port = int(os.getenv("PORT", 8000))
-    debug = os.getenv("DEBUG", "true").lower() == "true"
+host = os.getenv("HOST", "0.0.0.0")
+port = int(os.getenv("PORT", 10000))
+debug = os.getenv("DEBUG", "false").lower() == "true"
 
     print(f"\n🦊 RedHead publ запускается...")
     print(f"📍 Адрес: http://localhost:{port}")

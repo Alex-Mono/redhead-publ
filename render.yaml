@@ -1,17 +1,11 @@
 services:
   - type: web
     name: redhead-publ
-    env: python
+    runtime: docker
     plan: free
-    pythonVersion: 3.11.9
-    buildCommand: |
-      apt-get update && apt-get install -y ffmpeg libjpeg-dev zlib1g-dev
-      pip install --upgrade pip
-      pip install -r requirements.txt
-    startCommand: cd backend && python main.py
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
       - key: HOST
         value: 0.0.0.0
       - key: PORT
