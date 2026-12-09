@@ -986,21 +986,7 @@ header { text-align: center; margin-bottom: 32px; animation: fadeInDown 0.6s eas
 <script>
 // ==================== АВТОРИЗАЦИЯ ====================
 const RH_TOKEN = localStorage.getItem('rh_token');
-const RH_LOGIN = localStorage.getItem('rh_login');
 if (!RH_TOKEN) { window.location.href = '/login'; }
-
-async function authFetch(url, options = {}) {
-    options.headers = options.headers || {};
-    options.headers['Authorization'] = 'Bearer ' + RH_TOKEN;
-    const response = await fetch(url, options);
-    if (response.status === 401) {
-        localStorage.removeItem('rh_token');
-        localStorage.removeItem('rh_login');
-        window.location.href = '/login';
-        return null;
-    }
-    return response;
-}
 
 const originalFetch = window.fetch;
 window.fetch = async function(url, options = {}) {
@@ -1013,7 +999,6 @@ window.fetch = async function(url, options = {}) {
     }
     return originalFetch(url, options);
 };
-
 // ==================== TOOLBAR ====================
 function toggleToolbar() {
     document.getElementById('toolbarDropdown').classList.toggle('show');

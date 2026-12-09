@@ -13,7 +13,6 @@ COPY frontend/ frontend/
 RUN mkdir -p backend/uploads backend/processed backend/published backend/thumbnails backend/music backend/logs
 
 ENV PYTHONPATH=/app/backend
-ENV HOST=0.0.0.0
 ENV PORT=10000
 
 EXPOSE 10000

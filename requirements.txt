@@ -7,3 +7,4 @@ opencv-python-headless==4.8.1.78
 Pillow==10.4.0
 numpy==1.26.4
 requests==2.31.0
+apscheduler==3.10.4
