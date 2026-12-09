@@ -2,50 +2,216 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RedHead publ — Вход</title>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #FF9A56, #FF6B35); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-.card { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); padding: 40px; border-radius: 20px; width: 360px; }
-h1 { color: white; text-align: center; margin-bottom: 24px; }
-input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: none; font-size: 1em; box-sizing: border-box; }
-button { width: 100%; padding: 14px; background: white; color: #FF6B35; border: none; border-radius: 10px; font-size: 1.1em; font-weight: 700; cursor: pointer; margin-top: 12px; }
-.error { color: white; background: rgba(255,0,0,0.3); padding: 10px; border-radius: 8px; margin-top: 12px; display: none; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #FF9A56 0%, #FF6B35 50%, #F7931E 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.login-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(255, 107, 53, 0.3);
+}
+.logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.logo-icon {
+    font-size: 3em;
+    display: block;
+    margin-bottom: 12px;
+}
+.logo-title {
+    font-size: 1.8em;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.5px;
+}
+.logo-title .accent { color: #FFD700; }
+.logo-subtitle {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95em;
+    margin-top: 6px;
+}
+.form-group { margin-bottom: 18px; }
+.form-label {
+    display: block;
+    color: white;
+    font-weight: 600;
+    font-size: 0.85em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.form-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.95);
+    color: #2D1810;
+    font-size: 1em;
+    font-family: inherit;
+    transition: all 0.3s;
+}
+.form-input:focus {
+    outline: none;
+    border-color: white;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25);
+}
+.login-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: white;
+    color: #FF6B35;
+    font-size: 1.05em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+.login-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+.login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.error-message {
+    background: rgba(255, 82, 82, 0.25);
+    border: 1px solid rgba(255, 82, 82, 0.5);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-size: 0.9em;
+    display: none;
+}
+.error-message.show { display: block; }
+.hint {
+    text-align: center;
+    margin-top: 20px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.85em;
+}
+.hint code {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: white;
+}
 </style>
 </head>
 <body>
-<div class="card">
-    <h1>🦊 RedHead publ</h1>
-    <input type="text" id="login" placeholder="Логин" value="admin">
-    <input type="password" id="password" placeholder="Пароль" value="admin">
-    <button onclick="doLogin()">Войти</button>
-    <div class="error" id="error"></div>
+<div class="login-card">
+    <div class="logo">
+        <span class="logo-icon">🦊</span>
+        <div class="logo-title">RedHead <span class="accent">publ</span></div>
+        <div class="logo-subtitle">Войди в систему</div>
+    </div>
+
+    <div class="error-message" id="errorMsg">❌ Неверный логин или пароль</div>
+
+    <form id="loginForm">
+        <div class="form-group">
+            <label class="form-label" for="login">Логин</label>
+            <input type="text" id="login" class="form-input" placeholder="Введите логин" value="admin" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Пароль</label>
+            <input type="password" id="password" class="form-input" placeholder="Введите пароль" value="admin" required>
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">🔐 Войти</button>
+    </form>
+
+    <div class="hint">
+        Подсказка: <code>admin</code> / <code>admin</code>
+    </div>
 </div>
+
 <script>
-if (localStorage.getItem('rh_token')) window.location.href = '/';
-async function doLogin() {
-    const login = document.getElementById('login').value;
-    const password = document.getElementById('password').value;
+// Если уже есть токен — сразу на главную
+if (localStorage.getItem('rh_token')) {
+    window.location.href = '/';
+}
+
+const form = document.getElementById('loginForm');
+const loginInput = document.getElementById('login');
+const passwordInput = document.getElementById('password');
+const loginBtn = document.getElementById('loginBtn');
+const errorMsg = document.getElementById('errorMsg');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.classList.remove('show');
+
+    const login = loginInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!login || !password) {
+        showError('Заполните все поля');
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = '⏳ Вход...';
+
     try {
-        const r = await fetch('/api/auth/login', {
+        const response = await fetch('/api/auth/login', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({login, password})
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login, password })
         });
-        const d = await r.json();
-        if (r.ok) {
-            localStorage.setItem('rh_token', d.token);
-            localStorage.setItem('rh_login', d.login);
+
+        const result = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem('rh_token', result.token);
+            localStorage.setItem('rh_login', result.login);
             window.location.href = '/';
         } else {
-            document.getElementById('error').textContent = '❌ ' + d.detail;
-            document.getElementById('error').style.display = 'block';
+            showError(result.detail || 'Ошибка входа');
+            resetButton();
         }
-    } catch(e) {
-        document.getElementById('error').textContent = '❌ ' + e.message;
-        document.getElementById('error').style.display = 'block';
+    } catch (error) {
+        showError('Ошибка соединения: ' + error.message);
+        resetButton();
     }
+});
+
+function showError(msg) {
+    errorMsg.textContent = '❌ ' + msg;
+    errorMsg.classList.add('show');
+    setTimeout(() => errorMsg.classList.remove('show'), 4000);
 }
-document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') doLogin(); });
+
+function resetButton() {
+    loginBtn.disabled = false;
+    loginBtn.textContent = '🔐 Войти';
+    passwordInput.value = '';
+    passwordInput.focus();
+}
+
+loginInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') passwordInput.focus();
+});
+
+loginInput.focus();
 </script>
 </body>
 </html>

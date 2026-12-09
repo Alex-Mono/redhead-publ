@@ -34,40 +34,53 @@ app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 app.mount("/thumbnails", StaticFiles(directory=str(THUMBS_DIR)), name="thumbnails")
 
 
+import secrets
+from datetime import datetime, timedelta
+
 # ============ АВТОРИЗАЦИЯ ============
-ADMIN = {"login": "admin", "password": "admin"}
+ADMIN_CREDENTIALS = {"login": "admin", "password": "admin"}
 SESSIONS: dict = {}
 
 
 def create_session(login: str) -> str:
+    """Создаёт новую сессию и возвращает токен."""
     token = secrets.token_urlsafe(32)
     SESSIONS[token] = {
         "login": login,
+        "created_at": datetime.now().isoformat(),
         "expires_at": (datetime.now() + timedelta(hours=24)).isoformat(),
     }
     return token
 
 
-def validate_token(token: Optional[str]) -> Optional[dict]:
+def validate_token(token: str) -> dict:
+    """Проверяет токен. Возвращает сессию или None."""
     if not token or token not in SESSIONS:
         return None
-    exp = datetime.fromisoformat(SESSIONS[token]["expires_at"])
-    if datetime.now() > exp:
+    session = SESSIONS[token]
+    expires = datetime.fromisoformat(session["expires_at"])
+    if datetime.now() > expires:
         del SESSIONS[token]
         return None
-    return SESSIONS[token]
+    return session
 
 
-def get_token(request: Request) -> Optional[str]:
+def get_token_from_request(request: Request) -> str:
+    """Извлекает токен из заголовка Authorization."""
     auth = request.headers.get("Authorization", "")
-    return auth[7:] if auth.startswith("Bearer ") else None
+    if auth.startswith("Bearer "):
+        return auth[7:]
+    return None
 
 
 def require_auth(request: Request):
-    if not validate_token(get_token(request)):
-        raise HTTPException(401, "Не авторизован")
-
-
+    """Проверяет авторизацию. Возвращает сессию или raises HTTPException."""
+    token = get_token_from_request(request)
+    session = validate_token(token)
+    if not session:
+        raise HTTPException(status_code=401, detail="Не авторизован")
+    return session
+    
 # ============ СХЕМЫ ============
 class LoginReq(BaseModel):
     login: str
@@ -103,17 +116,46 @@ class ScheduleReq(BaseModel):
 
 
 # ============ СТРАНИЦЫ ============
+# ============ МАРШРУТЫ АВТОРИЗАЦИИ ============
+@app.post("/api/auth/login")
+async def login(req: dict):
+    """Вход в систему."""
+    login = req.get("login", "")
+    password = req.get("password", "")
+    
+    if login != ADMIN_CREDENTIALS["login"] or password != ADMIN_CREDENTIALS["password"]:
+        raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+    
+    token = create_session(login)
+    return {
+        "success": True,
+        "token": token,
+        "login": login,
+    }
+
+
+@app.post("/api/auth/logout")
+async def logout(request: Request):
+    """Выход из системы."""
+    token = get_token_from_request(request)
+    if token and token in SESSIONS:
+        del SESSIONS[token]
+    return {"success": True, "message": "Вы вышли из системы"}
+
+
+@app.get("/api/auth/me")
+async def me(request: Request):
+    """Текущий пользователь."""
+    session = require_auth(request)
+    return {
+        "login": session["login"],
+        "expires_at": session["expires_at"]
+    }
+
 @app.get("/")
 async def root():
     p = FRONTEND_DIR / "index.html"
     return HTMLResponse(content=p.read_text(encoding="utf-8")) if p.exists() else HTMLResponse("<h1>Not found</h1>")
-
-
-@app.get("/login")
-async def login_page():
-    p = FRONTEND_DIR / "login.html"
-    return HTMLResponse(content=p.read_text(encoding="utf-8")) if p.exists() else HTMLResponse("<h1>Login not found</h1>")
-
 
 # ============ АВТОРИЗАЦИЯ API ============
 @app.post("/api/auth/login")
@@ -138,6 +180,14 @@ async def me(request: Request):
     if not s:
         raise HTTPException(401, "Не авторизован")
     return {"login": s["login"]}
+
+    @app.get("/login", response_class=HTMLResponse)
+async def login_page():
+    """Страница входа."""
+    login_path = FRONTEND_DIR / "login.html"
+    if not login_path.exists():
+        return HTMLResponse("<h1>Ошибка: login.html не найден</h1>")
+    return HTMLResponse(content=login_path.read_text(encoding="utf-8"))
 
 
 # ============ ВИДЕО ============
