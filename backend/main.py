@@ -249,7 +249,138 @@ async def make_montage(
 async def health_check():
     return {"status": "ok", "version": "1.0.0"}
 
+# ==================== AI МЕТАДАННЫЕ ====================
+from ai_metadata import generate_metadata
+from platform_validator import get_video_info
 
+@app.post("/api/ai/metadata")
+async def api_ai_metadata(req: dict, request: Request):
+    require_auth(request)
+    filename = req.get("filename")
+    platform = req.get("platform", "tiktok")
+    
+    video_path = None
+    for d in [PROCESSED_DIR, UPLOADS_DIR]:
+        p = d / filename
+        if p.exists():
+            video_path = p
+            break
+            
+    if not video_path:
+        raise HTTPException(404, "Видео не найдено")
+        
+    try:
+        info = get_video_info(video_path)
+        # Здесь мы вызываем наш генератор
+        metadata = generate_metadata(video_path, platform, info)
+        return metadata
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
+# ==================== ПЛАНИРОВЩИК ====================
+from database import SessionLocal, ScheduledPost
+from scheduler import publish_scheduler
+
+@app.post("/api/schedule")
+async def api_schedule_post(req: dict, request: Request):
+    require_auth(request)
+    
+    db = SessionLocal()
+    try:
+        # Ищем файл
+        video_path = None
+        for d in [PROCESSED_DIR, UPLOADS_DIR]:
+            p = d / req["video_filename"]
+            if p.exists():
+                video_path = p
+                break
+                
+        if not video_path:
+            raise HTTPException(404, "Файл не найден")
+
+        post = ScheduledPost(
+            video_path=str(video_path),
+            platform=req["platform"],
+            title=req["title"],
+            description=req["description"],
+            hashtags=req["hashtags"],
+            scheduled_at=datetime.fromisoformat(req["scheduled_at"].replace('Z', '+00:00'))
+        )
+        db.add(post)
+        db.commit()
+        db.refresh(post)
+        
+        # Добавляем в APScheduler
+        publish_scheduler.add_publish_job(post.id, post.scheduled_at)
+        
+        return {"success": True, "message": f"Публикация #{post.id} запланирована", "id": post.id}
+    finally:
+        db.close()
+
+@app.get("/api/schedule")
+async def api_get_scheduled(request: Request):
+    require_auth(request)
+    db = SessionLocal()
+    try:
+        posts = db.query(ScheduledPost).order_by(ScheduledPost.scheduled_at).all()
+        return {
+            "posts": [
+                {
+                    "id": p.id,
+                    "title": p.title,
+                    "platform": p.platform,
+                    "hashtags": p.hashtags,
+                    "scheduled_at": p.scheduled_at.isoformat(),
+                    "status": p.status,
+                    "error_message": p.error_message
+                } for p in posts
+            ]
+        }
+    finally:
+        db.close()
+
+@app.delete("/api/schedule/{post_id}")
+async def api_cancel_schedule(post_id: int, request: Request):
+    require_auth(request)
+    db = SessionLocal()
+    try:
+        post = db.query(ScheduledPost).filter(ScheduledPost.id == post_id).first()
+        if not post:
+            raise HTTPException(404, "Не найдено")
+        post.status = 'cancelled'
+        db.commit()
+        publish_scheduler.remove_publish_job(post_id)
+        return {"success": True}
+    finally:
+        db.close()
+
+# ==================== ВАЛИДАЦИЯ ====================
+from platform_validator import validate_video
+
+@app.post("/api/video/{filename}/validate")
+async def api_validate_video(filename: str, platform: str, request: Request):
+    require_auth(request)
+    
+    video_path = None
+    for d in [PROCESSED_DIR, UPLOADS_DIR]:
+        p = d / filename
+        if p.exists():
+            video_path = p
+            break
+            
+    if not video_path:
+        raise HTTPException(404, "Видео не найдено")
+        
+    info = get_video_info(video_path)
+    result = validate_video(info, platform)
+    
+    # Добавляем инфу о видео в ответ, чтобы фронтенд её показал
+    result["video_info"] = {
+        "width": info.width, "height": info.height, 
+        "duration": info.duration, "aspect_ratio": info.aspect_ratio
+    }
+    return result
+    
 # ==================== ЗАПУСК ====================
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 10000))
